@@ -1,6 +1,6 @@
 ---
 name: source-survey
-description: Survey what the owner's library holds on a topic before anything is written, through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Hands back a brief that names the works by what can be done with them (quotable e-book, transcribed quotes, catalogue record only), the strongest passages with their places, and where the library is thin. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes) and the person asks what they have on a subject, whether their books could support a piece, where to start reading, or for sources, material, or background on a topic, even if they never say "survey". If they want the piece written, use portal-article or cited-article.
+description: Survey what the owner's library holds on a topic before anything is written, through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Hands back a brief that names the works by what can be done with them (quotable e-book, transcribed quotes, catalogue record only), the strongest passages with their places, and where the library is thin. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes) and the person asks what they have on a subject, whether their books could support a piece, where to start reading, or for sources, material, or background on a topic, even if they never say "survey". Also run it unasked before writing any prose for the owner (an article, a lesson, an essay), then write from the brief. If they want the piece written, use portal-article or cited-article.
 ---
 
 # Source survey
@@ -13,6 +13,13 @@ Read [library.md](library.md) first: the tools, the three kinds of holding, and 
 a passage.
 
 Nothing is saved. You add no quotes and file no books.
+
+When you run this before writing something yourself (an article, a lesson, an essay), the brief
+is for you and can be short. Use the web for what the library lacks. How much of the library to
+cite or quote is a judgment about the piece, not a quota: a book claim cited with its page, an
+occasional short passage where the author's words carry the idea better than a paraphrase, or
+nothing at all when the library is thin. In your handoff, say what the survey found and what
+you used.
 
 ## 1. Fix the topic
 
