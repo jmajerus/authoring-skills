@@ -185,8 +185,8 @@ the print edition". This is the honest way to show verification without talking 
 
 **IASP blocks** name what a passage is doing. Call `get_authoring_guide` with topics
 `overview`, `wrappers`, and `note-variants` once to see the vocabulary. Use a block only
-where it does something a paragraph can't, about one for every 300 words. Ones that have
-earned their place:
+where it does something a paragraph can't, about one for every 300 words. Four belong in
+most essays with a thesis:
 
 - `{.note .context concepts="scheme:slug …"}` to bring in the concept links from step 1, told
   as an observation about a thesaurus of ideas, not about a server.
@@ -194,6 +194,22 @@ earned their place:
 - `{.note .scope}` for the honest limit of the argument. An essay with a thesis needs one.
 - `{.note .disclosure}` at the end: an AI drafted this for the owner, from their library,
   and which quotes were machine-checked and which were not.
+
+Those four are the usual set, not the whole vocabulary. Use any other block when the
+passage is doing that job:
+
+- `{.epigraph}` to open on a quote, before the first paragraph. Mark it like any other quote.
+- `{.note .insight}` for the turn in the argument, the point the essay has been working
+  toward.
+- `{.definition}` for a term the argument depends on, defined once where it first matters.
+- `{.example}` for a worked case set apart from the line of argument.
+- `{.sidebar}` or `{.aside}` for a digression worth keeping but not worth breaking the
+  argument for.
+- `{.interlude}` for a change of register: a short scene, a story, or a pause between two
+  halves of the argument.
+
+The one-per-300-words limit still applies. A wider choice should give a better fit, not more
+blocks.
 
 Wrap the body in `::: {.article}`, give it one `# Title`, and end with `## References`
 followed by the closing `:::`.
