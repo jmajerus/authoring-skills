@@ -14,7 +14,7 @@ here can be done from memory.
 |---|---|---|
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `get_book_outline`, `list_shelves`, `list_books` |
-| quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote`, `propose_quote_fix` |
+| quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term`, `get_graph` |
 | iasp | Do a draft's marked quotes match the saved ones? | `validate_markdown` |
 
@@ -82,7 +82,7 @@ read the saved result with a script and pull out what you need.
 ## Reading and writing
 
 Every tool in the table above only reads, except `add_quote`, which adds to the owner's quote
-store, and `propose_quote_fix`, which leaves a change for the owner to accept. A research skill is read-only unless its own instructions name a write. Before any
+store. A research skill is read-only unless its own instructions name a write. Before any
 write, ask once, in a question that is complete in itself (the person may see only the
 question): what would be saved, where, and that nothing has been saved yet.
 
@@ -118,9 +118,15 @@ already saved becomes a second quote, and both stay in the collection.
 
 - If a saved quote already contains the cited words and reads correctly on its own, use it and
   quote a run of it.
-- If a saved quote is a fragment of the passage you would save, extend it: `propose_quote_fix`
-  with the longer text, exactly as the book has it, and a `rationale` naming what the fragment
-  lacked. The owner accepts or rejects it. Until then, cite the fragment as it stands.
+- If a saved quote is a fragment of the passage you would save, extend it in place: `add_quote`
+  with `extends` = its id and the longer text. The longer text is checked against the book like
+  any other, and the fragment's own words must be a run of it, on whole words. The quote keeps
+  its id, tags, and history, and the answer carries `extended`. Only a verified quote an agent
+  saved, which no person has edited or promoted, can be extended this way.
+- If that answers `not-extendable` (a person saved, edited, or promoted the quote), save the
+  passage on its own with `add_quote`, say in its `comment` which quote it extends ("extends
+  #934"), cite the new quote rather than the fragment, and tell the owner in the handover that
+  the fragment can go.
 
 In the `comment`, say what the passage does in the author's argument as well as what it does in
 the piece. Write it so it could stand beside the quote on a public page: the quote store can be
