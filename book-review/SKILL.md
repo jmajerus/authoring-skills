@@ -98,10 +98,13 @@ what you need"), don't ask: save and file, and say in the handover that you did.
 
 As portal-article step 4, with these differences:
 
-- **Save exactly the words the review quotes.** Not the full sentence for later trimming:
-  `validate_markdown` may treat a run-in quote shorter than its saved text as an error, and a
-  longer saved quote looks like a passage chosen to keep. If two places quote the same
-  sentence in different lengths, save each run you use.
+- **Save the complete thought; quote what the review needs.** The text you save is the
+  passage the cited words belong to, as [library.md](library.md#how-much-to-save) describes.
+  The review can quote a run of it, which `validate_markdown` reports as an excerpt and
+  accepts. Extend a passage only as far as the cited words need to be read correctly: a
+  sentence added because it is also good is a choice of what to keep, and that choice is the
+  owner's. If two places quote different runs of one passage, save the passage once and quote
+  a run of it in each place.
 - **Tags:** `project:<slug>` plus concept labels, as portal-article says. The `comment` says
   what the quote is evidence for ("evidence of the misdated chronology", "the book's claim
   about authorship").

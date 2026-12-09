@@ -91,11 +91,11 @@ Skills, choosing either a link or a copy and a global or project target.
 ## Copy instead of linking
 
 Copy the complete skill directories into the chosen skills directory, preserving
-their names. **Do not copy only `SKILL.md`.** Two files in this checkout are
+their names. **Do not copy only `SKILL.md`.** Some files in this checkout are
 relative symlinks, and a copied skill folder alone leaves them broken:
 
 - `cited-article/check-draft.mjs` links to `../scripts/check-draft.mjs`.
-- `library.md` in each research aid's folder links to `../shared/library.md`.
+- `library.md` in every skill's folder links to `../shared/library.md`.
 
 Replace each copied link with the actual file it points to (`cp -rL` does this
 while copying). Include the templates and assets too. Copies
@@ -113,8 +113,8 @@ This also applies to import tools that copy the skill directory.
 3. Ask the agent to list the relevant MCP tools. If they are missing, check the
    portal connection and authentication in that host.
 4. For `cited-article`, check that `check-draft.mjs` resolves and that `node`
-   and `pandoc` are available in the agent's execution environment. For a
-   research aid, check that `library.md` in its folder opens.
+   and `pandoc` are available in the agent's execution environment. For any
+   skill, check that `library.md` in its folder opens.
 
 If a skill is missing, check the scope, exact directory names and `SKILL.md`
 locations, then reload. Check for duplicate names in another scope or disabled
