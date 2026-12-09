@@ -60,6 +60,21 @@ for (let i = 0; i < lines.length; i++) {
 
 // Quoted words only: no citations, footnote references, or line wrapping.
 const words = (t) => t.replace(/\[\^[^\]]+\]/g, "").replace(/\[[^\[\]]*@[^\[\]]*\]/g, "").replace(/\s+/g, " ").trim();
+
+// An excerpt quotes part of its saved passage: one run of it, or runs joined by an ellipsis, in
+// order. A run quoted inside a sentence may give up its closing punctuation to the host sentence.
+const ELLIPSIS = /\s*(?:\[…\]|\[\.\.\.\]|…|\.\.\.)\s*/;
+const isExcerpt = (text, want) => {
+  const runs = text.split(ELLIPSIS).map((r) => r.trim().replace(/[.,;:!?]+$/, "")).filter(Boolean);
+  let from = 0;
+  for (const run of runs) {
+    const at = want.indexOf(run, from);
+    if (at < 0) return false;
+    from = at + run.length;
+  }
+  return runs.length > 0;
+};
+
 const saved = quotesFile ? JSON.parse(fs.readFileSync(quotesFile, "utf8")) : null;
 const quotes = blocks.filter((b) => b.id !== null).map((b) => {
   const text = words(b.text);
@@ -67,6 +82,7 @@ const quotes = blocks.filter((b) => b.id !== null).map((b) => {
   if (saved) {
     const want = saved[b.id] === undefined ? undefined : words(saved[b.id]);
     if (want === undefined) out.problem = "no saved text given for this quote";
+    else if (want !== text && isExcerpt(text, want)) out.excerpt = true;
     else if (want !== text) {
       let at = 0;
       while (at < want.length && want[at] === text[at]) at++;
@@ -79,7 +95,7 @@ const quotes = blocks.filter((b) => b.id !== null).map((b) => {
 });
 
 // Run-in quotes: a marker on the line before an ordinary paragraph. The saved words must appear in
-// that paragraph unchanged.
+// that paragraph unchanged, or one of the paragraph's quotations must be an excerpt of them.
 const marker = /^\s*<!--\s*(corpus:)?quote\s+(\d+)(?:\s[^>]*)?-->\s*$/;
 for (let i = 0; i < lines.length; i++) {
   const m = marker.exec(lines[i]);
@@ -93,9 +109,12 @@ for (let i = 0; i < lines.length; i++) {
   else if (saved) {
     // A sentence quoted inside another gives up its closing punctuation to the host sentence.
     const want = saved[id] === undefined ? undefined : words(saved[id]).replace(/[.,;:]+$/, "");
+    const quoted = [...para.matchAll(/[“"]([^”"]+)[”"]/g)].map((m) => m[1]);
+    const excerpt = want === undefined ? undefined : quoted.find((q) => isExcerpt(q, want));
     if (want === undefined) out.problem = "no saved text given for this quote";
-    else if (!para.includes(want)) out.problem = "the saved quote does not appear word for word in this paragraph";
-    else out.text = want;
+    else if (para.includes(want)) out.text = want;
+    else if (excerpt !== undefined) Object.assign(out, { text: excerpt, excerpt: true });
+    else out.problem = "the saved quote does not appear word for word in this paragraph";
   }
   quotes.push(out);
 }

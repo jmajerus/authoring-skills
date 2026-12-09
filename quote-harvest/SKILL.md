@@ -52,7 +52,8 @@ handover must say which.
 
 A passage is worth offering when it:
 
-- makes one complete point and can be understood on its own
+- makes one complete point and can be understood on its own ([library.md](library.md#how-much-to-save)
+  says where such a passage begins and ends)
 - says it well enough that a paraphrase would lose something
 - is an exact, unbroken run of the book's words, at most 2,000 characters
 - is the author's own. When the author is quoting someone else, either leave it or offer it

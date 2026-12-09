@@ -101,9 +101,10 @@ proposals.)
 
 For each new passage, `add_quote` with `work` = the book id (`main:42`), the exact text,
 `file_page` = the `file_page` `read_book` showed, `tags` = `project:<slug>` plus concept labels,
-a `comment` saying what the quote does in the piece, and `request_id` = `<slug>-<n>` so a
-retry doesn't save it twice. A result other than `verified` means the words were not checked;
-if nothing is saved, the error lists the closest passages, and you quote again from those.
+a `comment` saying what the passage does in the author's argument and in the piece, and
+`request_id` = `<slug>-<n>` so a retry doesn't save it twice. A result other than `verified`
+means the words were not checked; if nothing is saved, the error lists the closest passages,
+and you quote again from those.
 
 Two numbers describe where a passage is, and they are never interchangeable. `file_page` is
 the position in the book's file, the number `read_book` and `search_corpus` work in.
@@ -112,8 +113,11 @@ one that goes in a citation. An e-book without printed pages has no `page_label`
 by chapter. A `page-mismatch` error means the two you gave disagree with where the words
 were found; it shows both, so correct yours and try again.
 
-- **Part of a sentence is fine** if it is an exact run of the book's words. Leave off a
-  trailing reference such as "(Dahlgren and Alvares 2016)" and say so in the footnote.
+- **Save the complete thought; quote what the essay needs.** The text you save is the passage
+  the cited words belong to, as [library.md](library.md#how-much-to-save) describes, and it is
+  often longer than what the essay quotes. The essay can quote a sentence or a phrase of it.
+  Leave off a trailing reference such as "(Dahlgren and Alvares 2016)" and say so in the
+  footnote.
 - Tag with concept labels the store already has, so the quote joins the owner's existing
   themes. `add_quote` reports which tags it matched to concepts.
 
@@ -235,8 +239,9 @@ every marked quote with the saved one and reports each in `quotes.checks`:
   is wrong, not the quote: restore the saved words. Curly or straight quotation marks, dash
   styles, and emphasis markers are not differences.
 - `text: "excerpt"` is a warning: your words are a run of the saved quote, or runs joined by
-  an ellipsis. That is allowed. Check that what you left out doesn't change the meaning, and
-  say in the footnote that the passage is shortened.
+  an ellipsis. That is allowed, and expected when the saved passage is longer than what the
+  essay quotes. Check that what you left out doesn't change the meaning. When you joined runs
+  with "…", say in the footnote that the passage is shortened.
 - `citekey: "differs"` means the citation names a different work from the quote's.
 - `locator: "differs"` is a warning. Keep yours only if it says the same place in words a
   reader will prefer, such as a chapter title for a chapter number.

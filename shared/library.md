@@ -1,7 +1,7 @@
 # The library and its tools
 
-The research skills all work on one person's library through the Authoring Portal's MCP
-servers. This file is what they share. Read it once before the first tool call.
+These skills all work on one person's library through the Authoring Portal's MCP servers.
+This file is what they share. Read it once before the first tool call.
 
 ## Finding the tools
 
@@ -85,6 +85,35 @@ Every tool in the table above only reads, except `add_quote`, which adds to the 
 store. A research skill is read-only unless its own instructions name a write. Before any
 write, ask once, in a question that is complete in itself (the person may see only the
 question): what would be saved, where, and that nothing has been saved yet.
+
+## How much to save
+
+A saved quote outlives the piece it was saved for. It sits in the owner's collection, where a
+search or a concept finds it later without the page around it. So save a passage that reads
+correctly on its own, and quote from it whatever the piece needs: a sentence, a phrase, or runs
+joined by "…". The checks (iasp-mcp's `validate_markdown`, and cited-article's
+`check-draft.mjs`) report a quote that uses part of its saved passage as an excerpt, and
+accept it.
+
+Save the shortest unbroken run that the author would recognize as their view if it were read
+alone. Often that is two to five sentences. It can be one sentence, and it can cross a
+paragraph break. A whole paragraph is right only when the paragraph makes one point. Begin and
+end on sentence boundaries: a sentence cut short can say the opposite of the whole one, as
+"the source of all human suffering" does when the sentence goes on to call the same thing
+"the source of all satisfaction". Read a page either side, then extend the run when:
+
+- it points outside itself: "this statement", "such a view", a sentence that opens with "But",
+  "Yet", or "Equally"
+- the next sentence qualifies, limits, or answers it, or finishes the claim
+- the author states the view in order to argue against it, or is quoting someone else (take in
+  the words that say so)
+
+Stop where the next sentence moves to another point. The sentences you add serve the reading of
+the words you cite. A sentence added because it is also good is a choice of what to keep, and
+that choice is the owner's: quote-harvest is where they make it.
+
+In the `comment`, say what the passage does in the author's argument as well as what it does in
+the piece.
 
 ## Reporting a passage
 

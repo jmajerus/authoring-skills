@@ -65,11 +65,14 @@ page, the passage, a line of context either side, and why it fits.
 
 For each chosen passage:
 
-1. quote-mcp's `add_quote` with `work` = the book id (`main:42`), the text,
-   `file_page` = the `file_page` `read_book` reported (the position in the
-   file, where the check starts looking; the printed page to cite,
-   `page_label`, comes back from the book), `tags: ["project:<project>", <themes>]`,
-   `comment` = its role in the piece, and `request_id` = `<slug>-<n>`, so a
+1. quote-mcp's `add_quote` with `work` = the book id (`main:42`), the text
+   (the complete thought the cited words belong to, as
+   [library.md](library.md#how-much-to-save) describes; it may be longer than
+   what the draft quotes), `file_page` = the `file_page` `read_book` reported
+   (the position in the file, where the check starts looking; the printed page
+   to cite, `page_label`, comes back from the book),
+   `tags: ["project:<project>", <themes>]`, `comment` = what the passage does
+   in the author's argument and in the piece, and `request_id` = `<slug>-<n>`, so a
    retry doesn't save it twice. When nothing is saved, the error lists the
    closest passages: quote again from those; never save altered text. A
    status other than `verified` means the words weren't checked against the
@@ -136,7 +139,8 @@ Start from [template.md](template.md). Rules:
   before each block quote. Use `cite_quote`'s `quote` text unchanged, wrapped across `>` lines;
   a `\n\n` in it is a paragraph break (`>` on an empty line). End the block
   with the citation. Run-in quotes (inside a sentence) must also be saved
-  quotes, with the marker just before the paragraph.
+  quotes, with the marker just before the paragraph. Either kind may quote
+  a run of the saved text, or runs joined by "…", in place of the whole.
 - **Citations.** `[@key, <locator>]`. PDFs: `p. <page_label>` (or `cite_quote`'s
   `locator_text`). EPUB and MOBI: `chap. <n>` from `position.section`, never a
   location number. When the book is a collection ("Complete Works"), name the
@@ -167,8 +171,9 @@ Then run Verify and Format, and hand over:
   you're done, ask me to check and format the draft."
 
 **Checkpoint: the human edits the draft.** They may cut, move, or reword
-anything except quoted text. To shorten a quote, save the shorter passage as
-a new quote and swap the marker.
+anything except quoted text. To shorten a quote, quote a run of the saved
+passage, or runs joined by "…", and keep the marker. Don't save the shorter
+run as a new quote: the saved passage keeps the context the run needs.
 
 ### 5. Verify
 
@@ -183,11 +188,13 @@ Run it after drafting, when asked, or with `verify=<path>`:
    and a few of its words), tell the human, and change the marker to
    `<!-- quote <new id> -->`.
 2. Run `node <skill dir>/check-draft.mjs <draft.md> --quotes <file.json>`. It
-   compares each marked block quote with the saved prose (ignoring line
+   compares each marked quote with the saved prose (ignoring line
    wrapping), finds block quotes without markers, checks every citekey
    against the bibliography and `corpus-unpinned`, and builds with
    `pandoc --citeproc` to collect its warnings. It prints JSON and exits 1
-   when something is wrong.
+   when something is wrong. A quote that uses part of its saved passage is
+   marked `excerpt: true`; that is not a problem, but check that the cut
+   doesn't change the meaning.
 3. Report problems in plain words, not the JSON: "Quote 2 no longer matches
    the book: the draft says '…most honourable…' where the book says '…most
    respectable…'", "The citation `[@nobody2020]` doesn't match any book in
