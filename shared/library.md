@@ -14,7 +14,7 @@ here can be done from memory.
 |---|---|---|
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `get_book_outline`, `list_shelves`, `list_books` |
-| quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
+| quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote`, `propose_quote_fix` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term`, `get_graph` |
 | iasp | Do a draft's marked quotes match the saved ones? | `validate_markdown` |
 
@@ -82,7 +82,7 @@ read the saved result with a script and pull out what you need.
 ## Reading and writing
 
 Every tool in the table above only reads, except `add_quote`, which adds to the owner's quote
-store. A research skill is read-only unless its own instructions name a write. Before any
+store, and `propose_quote_fix`, which leaves a change for the owner to accept. A research skill is read-only unless its own instructions name a write. Before any
 write, ask once, in a question that is complete in itself (the person may see only the
 question): what would be saved, where, and that nothing has been saved yet.
 
@@ -112,8 +112,19 @@ Stop where the next sentence moves to another point. The sentences you add serve
 the words you cite. A sentence added because it is also good is a choice of what to keep, and
 that choice is the owner's: quote-harvest is where they make it.
 
+Before saving, look for the passage in the store: `search_quotes` with `work` and a few of the
+cited words. `add_quote` catches only an exact repeat, so a longer passage around a sentence
+already saved becomes a second quote, and both stay in the collection.
+
+- If a saved quote already contains the cited words and reads correctly on its own, use it and
+  quote a run of it.
+- If a saved quote is a fragment of the passage you would save, extend it: `propose_quote_fix`
+  with the longer text, exactly as the book has it, and a `rationale` naming what the fragment
+  lacked. The owner accepts or rejects it. Until then, cite the fragment as it stands.
+
 In the `comment`, say what the passage does in the author's argument as well as what it does in
-the piece.
+the piece. Write it so it could stand beside the quote on a public page: the quote store can be
+set to publish comments.
 
 ## Reporting a passage
 

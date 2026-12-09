@@ -136,11 +136,12 @@ Never move items out of staging, delete Zotero items, or replace a pinned key
 Start from [template.md](template.md). Rules:
 
 - **Quotes.** Put `<!-- quote <id> -->` (the quote-mcp id) on the line
-  before each block quote. Use `cite_quote`'s `quote` text unchanged, wrapped across `>` lines;
+  before each block quote. Use `cite_quote`'s `quote` text unchanged, whole
+  or as a run of it (or runs joined by "…"), wrapped across `>` lines;
   a `\n\n` in it is a paragraph break (`>` on an empty line). End the block
   with the citation. Run-in quotes (inside a sentence) must also be saved
-  quotes, with the marker just before the paragraph. Either kind may quote
-  a run of the saved text, or runs joined by "…", in place of the whole.
+  quotes, with the marker just before the paragraph, and may likewise quote
+  a run of the saved text.
 - **Citations.** `[@key, <locator>]`. PDFs: `p. <page_label>` (or `cite_quote`'s
   `locator_text`). EPUB and MOBI: `chap. <n>` from `position.section`, never a
   location number. When the book is a collection ("Complete Works"), name the

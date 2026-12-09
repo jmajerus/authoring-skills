@@ -42,6 +42,24 @@ test("runs out of order are not an excerpt", () => {
   assert.match(report.quotes[0].problem, /differs/);
 });
 
+test("a run that starts partway through a word is not an excerpt", () => {
+  const report = check("<!-- quote 1 -->\n> e middle sentence makes the claim.");
+  assert.equal(report.ok, false);
+  assert.match(report.quotes[0].problem, /differs/);
+});
+
+test("a run that ends partway through a word is not an excerpt", () => {
+  const report = check("<!-- quote 1 -->\n> The middle sentence makes the cla.");
+  assert.equal(report.ok, false);
+  assert.match(report.quotes[0].problem, /differs/);
+});
+
+test("a run-in quote of part of a word is not an excerpt", () => {
+  const report = check("<!-- quote 1 -->\nThe author calls it an “aim” and moves on.");
+  assert.equal(report.ok, false);
+  assert.match(report.quotes[0].problem, /does not appear/);
+});
+
 test("a block quote with a changed word differs", () => {
   const report = check("<!-- quote 1 -->\n> The middle sentence makes a claim.");
   assert.equal(report.ok, false);

@@ -63,12 +63,25 @@ const words = (t) => t.replace(/\[\^[^\]]+\]/g, "").replace(/\[[^\[\]]*@[^\[\]]*
 
 // An excerpt quotes part of its saved passage: one run of it, or runs joined by an ellipsis, in
 // order. A run quoted inside a sentence may give up its closing punctuation to the host sentence.
+// Each run must begin and end on a word boundary, so a cut through a word ("e middle", "the cla")
+// is a changed quote, not an excerpt.
 const ELLIPSIS = /\s*(?:\[…\]|\[\.\.\.\]|…|\.\.\.)\s*/;
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+const findWhole = (want, run, from) => {
+  for (let at = want.indexOf(run, from); at >= 0; at = want.indexOf(run, at + 1)) {
+    const before = at > 0 ? want[at - 1] : "";
+    const after = want[at + run.length] ?? "";
+    const startsMidWord = WORD_CHAR.test(run[0]) && WORD_CHAR.test(before);
+    const endsMidWord = WORD_CHAR.test(run[run.length - 1]) && WORD_CHAR.test(after);
+    if (!startsMidWord && !endsMidWord) return at;
+  }
+  return -1;
+};
 const isExcerpt = (text, want) => {
   const runs = text.split(ELLIPSIS).map((r) => r.trim().replace(/[.,;:!?]+$/, "")).filter(Boolean);
   let from = 0;
   for (const run of runs) {
-    const at = want.indexOf(run, from);
+    const at = findWhole(want, run, from);
     if (at < 0) return false;
     from = at + run.length;
   }
