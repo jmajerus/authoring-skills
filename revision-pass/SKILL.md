@@ -218,14 +218,18 @@ put the counts and the first kind in the message.
    build. Plain Pandoc, as in cited-article's Format step, prints them, so use this only for drafts
    that go through the iasp renderer.
 3. Run `node <skill dir>/compare-revision.mjs <original> <revised>`. It exits 1 when anything
-   locked changed, the number of paragraphs changed, or a `.draft` note the writer left is gone.
+   locked changed or moved to another paragraph, a paragraph was added, cut, moved, or replaced
+   (`paragraphs`), or a `.draft` note the writer left is gone or altered.
    `locked.<kind>.removed` and `.added` show exactly what changed. Each is your error: restore the
    original there and run the check again. `watched` lists, per paragraph, the small words that
    carry how sure a claim is or how it connects (not, may, all, only, because, but…) that were
    added or removed. Each must belong to an approved edit that passed step 4 or came from a
-   question. If one doesn't, restore it. An answered question may bring in a new number (a date
+   question. If one doesn't, restore it. `names` lists capitalized words that changed, a guess at
+   names: each must be a clarity edit that named whom a pronoun means, an approved cut of a
+   repetition, or an answered question, or else not be a name. Restore any other. An answered question may bring in a new number (a date
    or figure the writer supplied): the check reports it under `numbers`, and it is not an error.
-   Name it in the handover. Digits inside a word (W3C, MP3) belong to a name and are not
+   Name it in the handover, and likewise a paragraph under `replaced` that the writer asked to have
+   rewritten. Digits inside a word (W3C, MP3) belong to a name and are not
    checked as numbers.
 4. If the draft has IASP blocks or quote markers and the session has the portal, call
    `validate_markdown` with the original's text and then the copy's, in `markdown`; the server

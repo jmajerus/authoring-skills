@@ -47,7 +47,7 @@ keys, page numbers, and how much of a passage to save. Each skill folder reaches
 
 [scripts/check-draft.mjs](scripts/check-draft.mjs) checks a cited-article draft, through a symlink in that
 skill's folder. [scripts/compare-revision.mjs](scripts/compare-revision.mjs), linked from copyedit and revision-pass, compares a
-revised draft with its original: it fails when anything locked changed, and lists the negations, hedges,
+revised draft with its original: it fails when anything locked changed or a paragraph moved, and lists the names, negations, hedges,
 quantifiers, and connectives that were added or removed. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
 the bibliography when it validates and renders.
 

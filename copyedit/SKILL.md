@@ -18,8 +18,9 @@ not an edit.
 - Paragraphs stay as they are: none added, cut, merged, split, or moved.
 - If an edit would touch any of these, don't make it. List it as a note instead:
   a negation (not, no, never); a hedge or quantifier (may, might, some, most, often, only, all);
-  a connective (because, so, but, however, although, if); a number, date, or name; a whole
-  sentence.
+  a connective (because, so, but, however, although, if); a number, date, or name. The
+  same goes for cutting, adding, or moving a whole sentence. Splitting one, as Concision allows,
+  is an edit.
 
 ## Switches
 
@@ -115,7 +116,9 @@ At `effort=low`, if there is nothing to fix, say so and stop.
 2. Run `node <skill dir>/compare-revision.mjs <original> <revised>`. If it exits 1, something
    locked changed: `locked.<kind>.removed` and `.added` show what. Restore the original there and
    run it again. Every entry under `watched` is a word from the list in Rules that changed; the
-   only one allowed is a collapsed doubled hedge. Restore any other.
+   only one allowed is a collapsed doubled hedge. Restore any other. `names` lists capitalized
+   words that changed: restore each one that is a name. `paragraphs.moved` and `.replaced` list
+   paragraphs that are no longer where, or what, they were: put them back.
 3. If the draft has IASP blocks or quote markers and the session has the Authoring Portal, call
    the tool whose name ends in `validate_markdown` with the copy's text in `markdown`. It should
    report no new problems.

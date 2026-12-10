@@ -6,20 +6,24 @@
 // Usage: node compare-revision.mjs <original.md> <revised.md>
 //        node compare-revision.mjs --paragraphs <draft.md>    (the paragraph numbers, P1, P2…)
 //
-// Locked (must be identical, in order): front matter other than ai-disclosure and provenance;
+// Locked (must be identical, in order, and by the same paragraph): front matter other than ai-disclosure and provenance;
 // HTML comments, including <!-- quote <id> --> markers; code; headings and rules; IASP fence
 // lines; block quotes; footnote definitions; paragraphs inside .epigraph or .disclosure blocks,
 // and a paragraph after a quote marker that has no quotation marks to show where the quote is;
 // inline spans with attributes; links and URLs; citations; footnote references; words inside
-// quotation marks; numbers (not digits inside a word such as W3C). Quotation-mark style, dash style, emphasis markers, and line wrapping
-// are not differences.
-// .draft blocks (IASP stage notes) are set aside: the original's must all still be there, and
-// any the revision added are counted.
+// quotation marks; numbers (not digits inside a word such as W3C). Quotation-mark style, dash style,
+// emphasis markers, and line wrapping are not differences, except in a fence line or a .draft note.
+// .draft blocks (IASP stage notes) are set aside: the original's must all still be there, exactly
+// as they were, and any the revision added are counted.
+// Paragraphs: the same number, none moved, and none replaced by one that shares almost no words.
 // Watched (reported, never a failure on its own): per paragraph, negations, modals, hedges,
-// evidence verbs, quantifiers, and connectives that were added or removed.
+// evidence verbs, quantifiers, and connectives that were added or removed; and names. Names are
+// told by their capital letters, which is a guess, and an approved edit may name whom a pronoun
+// means, so they are reported for a person to settle. A capitalized word seen only at the start of
+// a sentence may not be a name at all: those are listed apart, as maybe_removed and maybe_added.
 //
 // Prints JSON. Exits 1 when a locked item, the front matter, the original's .draft blocks, or the
-// number of paragraphs changed; 2 on a usage error.
+// number or order of paragraphs changed, or a paragraph was replaced; 2 on a usage error.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -47,14 +51,24 @@ const WATCH = new Set([
   "however", "although", "though", "yet", "despite", "whereas", "while", "if", "unless", "instead",
 ]);
 
+// Capitalized at the start of a sentence, these are not names.
+const OPENERS = new Set(("the a an this that these those it its he she they we you i his her their our my your " +
+  "in on at to for from by of with as and or when where what which who whose why how there here then than before " +
+  "after both such other another also even still now once one two three more less until during through under over " +
+  "between among about into again let just is are was were be do does did has have had").split(" "));
+
 const MARK = "\u0002"; // stands in for a <!-- quote <id> --> marker
 const HIDE = "\u0001"; // stands in for any other comment
 const FN_DEF = /^\[\^[^\]]+\]:/;
+// A reference link's definition: [id]: url "title"
+const LINK_DEF = /^\s{0,3}\[(?![\^@])([^\[\]]+)\]:\s*(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?(?:\s*\{[^}]*\})?\s*$/;
+const LINK_TITLE = /^\s+(?:"[^"]*"|'[^']*'|\([^)]*\))\s*$/;
 const LIST_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/;
 
 const norm = (s) => s.replace(/[\u0001\u0002]/g, " ").replace(/\s+/g, " ").trim();
 const normQuote = (s) => norm(s.replace(/[“”"]/g, "").replace(/[‘’']/g, "'")
   .replace(/[‐‑‒–—―]/g, "-").replace(/[*_]/g, ""));
+const label = (s) => norm(s).toLowerCase();
 const cut = (s, n = 160) => (s == null ? null : s.length > n ? `${s.slice(0, n)}…` : s);
 
 function usage(message) {
@@ -101,9 +115,12 @@ function parse(body) {
   const items = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   const draftBlocks = [];
   const paragraphs = [];
+  const linkIds = new Set();
+  // Every item keeps the paragraph it is in (or, for a block, the number of paragraphs before it).
+  const add = (category, text, at = paragraphs.length) => items[category].push({ text, at });
 
   const text = body.replace(/<!--[\s\S]*?-->/g, (m) => {
-    items.comments.push(norm(m));
+    add("comments", norm(m), 0); // placed when its line is reached, below
     const lines = m.split("\n").length - 1;
     // Keep the line count so paragraph line numbers stay right.
     return (/^<!--\s*(?:corpus:)?quote\s+\d+/.test(m) ? MARK : HIDE) + "\n".repeat(lines);
@@ -116,11 +133,12 @@ function parse(body) {
   let bq = null; // lines
   let fn = null; // { lines, sawBlank }
   let para = null;
+  let comments = 0; // how many comments have been reached
   let last = null; // kind of the last non-blank line: "marker", "comment", or something else
 
   const endPara = () => { if (para) { paragraphs.push(para); para = null; } };
-  const endBq = () => { if (bq) { items.block_quotes.push(normQuote(bq.join(" "))); bq = null; } };
-  const endFn = () => { if (fn) { items.footnotes.push(normQuote(fn.lines.join(" "))); fn = null; } };
+  const endBq = () => { if (bq) { add("block_quotes", normQuote(bq.join(" "))); bq = null; } };
+  const endFn = () => { if (fn) { add("footnotes", normQuote(fn.lines.join(" "))); fn = null; } };
   const lockedHere = () => {
     const found = stack.find((e) => e.classes.includes("epigraph") || e.classes.includes("disclosure"));
     return found ? (found.classes.includes("epigraph") ? "epigraph" : "disclosure") : null;
@@ -130,10 +148,15 @@ function parse(body) {
     const line = lines[i];
     const blank = line.trim() === "";
 
+    const firstComment = comments;
+    comments += (line.match(/[\u0001\u0002]/g) ?? []).length;
+    const placeComments = (at) => { for (let k = firstComment; k < comments; k++) items.comments[k].at = at; };
+    placeComments(paragraphs.length + (para ? 1 : 0));
+
     if (code) {
       code.lines.push(line);
       if (new RegExp(`^\\s{0,3}${code.fence[0] === "`" ? "`" : "~"}{${code.fence.length},}\\s*$`).test(line)) {
-        items.code.push(code.lines.join("\n"));
+        add("code", code.lines.join("\n"));
         code = null;
       }
       continue;
@@ -142,7 +165,7 @@ function parse(body) {
       draft.lines.push(line);
       if (/^\s{0,3}:{3,}/.test(line)) {
         draft.depth += /^\s{0,3}:{3,}\s*$/.test(line) ? -1 : 1;
-        if (draft.depth === 0) { draftBlocks.push(normQuote(draft.lines.join("\n"))); draft = null; }
+        if (draft.depth === 0) { draftBlocks.push(draft.lines.join("\n")); draft = null; }
       }
       continue;
     }
@@ -162,15 +185,23 @@ function parse(body) {
     if (/^\s{0,3}:{3,}/.test(line)) {
       endPara();
       last = "fence";
-      if (/^\s{0,3}:{3,}\s*$/.test(line)) { stack.pop(); items.fences.push(":::"); continue; }
+      if (/^\s{0,3}:{3,}\s*$/.test(line)) { stack.pop(); add("fences", line.trimEnd()); continue; }
       const classes = fenceClasses(line);
       if (classes.includes("draft")) { draft = { depth: 1, lines: [line] }; continue; }
       stack.push({ classes });
-      items.fences.push(norm(line.replace(/^\s*:{3,}/, ":::")));
+      add("fences", line.trimEnd());
       continue;
     }
-    if (/^\s{0,3}#{1,6}(?:\s|$)/.test(line)) { endPara(); items.headings.push(norm(line)); last = "heading"; continue; }
-    if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { endPara(); items.headings.push("---"); last = "rule"; continue; }
+    if (/^\s{0,3}#{1,6}(?:\s|$)/.test(line)) { endPara(); add("headings", norm(line)); last = "heading"; continue; }
+    // A Setext heading: the lines above are its text. Under a list or a table the line is a rule.
+    const underline = /^\s{0,3}(=+|-{2,})\s*$/.exec(line);
+    if (underline && para && !LIST_MARKER.test(para.lines[0]) && !/^\s*\|/.test(para.lines[0])) {
+      add("headings", `${norm(para.lines.join(" "))} ${underline[1][0].repeat(3)}`);
+      para = null;
+      last = "heading";
+      continue;
+    }
+    if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { endPara(); add("headings", "---"); last = "rule"; continue; }
     if (/^\s{0,3}>/.test(line)) {
       endPara();
       (bq ??= []).push(line.replace(/^\s{0,3}>\s?/, ""));
@@ -178,6 +209,16 @@ function parse(body) {
       continue;
     }
     if (FN_DEF.test(line)) { endPara(); fn = { lines: [line], sawBlank: false }; last = "footnote"; continue; }
+
+    const def = para ? null : LINK_DEF.exec(line);
+    if (def) {
+      linkIds.add(label(def[1]));
+      // Its title may be on the next line.
+      const title = LINK_TITLE.test(lines[i + 1] ?? "") ? lines[++i] : "";
+      add("links", norm(`${line} ${title}`));
+      last = "link definition";
+      continue;
+    }
 
     const bare = line.replace(/[\u0001\u0002\s]/g, "");
     if (bare === "") {
@@ -188,11 +229,12 @@ function parse(body) {
 
     para ??= { start: i + 1, lines: [], marked: last === "marker", lockedBy: lockedHere() };
     para.lines.push(line);
+    placeComments(paragraphs.length + 1);
     last = "prose";
   }
   endPara(); endBq(); endFn();
-  if (code) items.code.push(code.lines.join("\n"));
-  if (draft) draftBlocks.push(normQuote(draft.lines.join("\n")));
+  if (code) add("code", code.lines.join("\n"));
+  if (draft) draftBlocks.push(draft.lines.join("\n"));
 
   paragraphs.forEach((p, n) => {
     p.id = `P${n + 1}`;
@@ -203,23 +245,36 @@ function parse(body) {
       .replace(/\]\([^)]*\)/g, "]").replace(/[*_#>\[\]]/g, "")).split(" ").slice(0, 8).join(" ");
     p.words = (p.raw.replace(/\]\([^)]*\)/g, "]").replace(/\[[^\[\]]*@[^\[\]]*\]/g, " ")
       .match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
-    if (p.lockedBy) { items.locked_paragraphs.push(normQuote(p.raw)); p.watch = null; return; }
-    let s = p.lines.map((l) => l.replace(LIST_MARKER, "")).join(" ").replace(/[\u0001\u0002]/g, " ");
-    const take = (re, list, f = norm) => { s = s.replace(re, (m) => { list.push(f(m)); return " "; }); };
-    take(/(`+)[^`]*?\1(?!`)/g, items.code);
-    take(/!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)/g, items.links);
-    take(/\[[^\[\]]*\]\{[^}]*\}/g, items.spans);
-    take(/\[[^\[\]]*@[^\[\]]*\]/g, items.citations);
-    take(/\[\^[^\]\s]+\]/g, items.footnote_refs, (m) => m);
+    if (p.lockedBy) { add("locked_paragraphs", normQuote(p.raw), n + 1); p.watch = null; return; }
+    let s = p.lines.map((l) => l.replace(LIST_MARKER, ". ")).join(" ").replace(/[\u0001\u0002]/g, " ");
+    const take = (re, category, f = norm) => {
+      s = s.replace(re, (m) => {
+        add(category, f(m), n + 1);
+        return category === "quoted" && /[.?!…].$/u.test(m) ? ". " : " "; // a quotation can end the sentence
+      });
+    };
+    take(/(`+)[^`]*?\1(?!`)/g, "code");
+    take(/!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)/g, "links");
+    s = s.replace(/!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:\[([^\[\]]*)\])?/g, (m, words, id) => {
+      if (!linkIds.has(label(id || words))) return m;
+      add("links", norm(m), n + 1);
+      return " ";
+    });
+    take(/\[[^\[\]]*\]\{[^}]*\}/g, "spans");
+    take(/\[[^\[\]]*@[^\[\]]*\]/g, "citations");
+    take(/\[\^[^\]\s]+\]/g, "footnote_refs", (m) => m);
     s = s.replace(/(^|[\s(;])@([\p{L}\p{N}_][\p{L}\p{N}_:.#$%&+?<>~/-]*)/gu, (m, pre, key) => {
-      items.citations.push(`@${key.replace(/[.:]+$/, "")}`);
+      add("citations", `@${key.replace(/[.:]+$/, "")}`, n + 1);
       return `${pre} `;
     });
-    take(/<https?:\/\/[^>\s]+>|https?:\/\/[^\s)>\]]+/g, items.links);
-    take(/“[^”]*”|"[^"]*"|‘(?:[^‘’]|’(?=\p{L})){0,200}’(?!\p{L})/gu, items.quoted, normQuote);
+    take(/<https?:\/\/[^>\s]+>|https?:\/\/[^\s)>\]]+/g, "links");
+    // A straight single quote opens a quotation only where no letter comes before it, and not in a
+    // clipped word ('90s, 'em). A plural possessive inside one ('the writers' own') ends it early.
+    take(/“[^”]*”|"[^"]*"|‘(?:[^‘’]|’(?=\p{L})){0,200}’(?!\p{L})|(?<![\p{L}\p{N}'’])'(?!\d\ds?\b|(?:tis|twas|em|til|cause|n)\b)(?=[^\s'])(?:[^']|'(?=\p{L})){0,200}(?<=\S)'(?![\p{L}\p{N}])/giu, "quoted", normQuote);
     // Digits glued to a letter before them belong to a name (W3C, MP3), not a number.
-    take(/(?<!\p{L})\d(?:[\d,.:/–-]*\d)?/gu, items.numbers, (m) => m);
+    take(/(?<!\p{L})\d(?:[\d,.:/–-]*\d)?/gu, "numbers", (m) => m);
     p.watch = watched(s);
+    p.prose = s;
   });
 
   return { items, draftBlocks, paragraphs };
@@ -235,10 +290,103 @@ function watched(s) {
   return counts;
 }
 
+// The capitalized words of a paragraph's prose, and whether each starts a sentence.
+function capitals(s) {
+  const found = [];
+  const re = /(?<![\p{L}\p{N}'’])(?:\p{Lu}[\p{L}\p{N}'’-]*|\p{Ll}+\p{Lu}[\p{L}\p{N}'’-]*)/gu;
+  for (const m of s.matchAll(re)) {
+    const word = m[0].replace(/['’]s?$/, "").replace(/-+$/, "");
+    if (OPENERS.has(word.toLowerCase()) || WATCH.has(word.toLowerCase()) || /^I['’]/.test(word)) continue;
+    const before = s.slice(0, m.index);
+    found.push({ word, start: /(?:^|[.?!:|…]["'”’)*_\]]*\s)[\s"'“‘(*_\[|]*$/u.test(before) });
+  }
+  return found;
+}
+
+// Names added to or removed from each paragraph. A capitalized word is a name if either draft has
+// it inside a sentence. One seen only at sentence starts is a maybe, and only when the other
+// version of the paragraph lacks the word altogether.
+function nameChanges(as, bs) {
+  for (const p of [...as, ...bs]) if (p.prose != null) p.capitals = capitals(p.prose);
+  const names = new Set([...as, ...bs].flatMap((p) => p.capitals ?? []).filter((c) => !c.start).map((c) => c.word));
+  const tally = (p) => {
+    const counts = new Map();
+    for (const { word } of p.capitals) counts.set(word, (counts.get(word) ?? 0) + 1);
+    return counts;
+  };
+  const changes = [];
+  as.forEach((p, i) => {
+    const q = bs[i];
+    if (!p.capitals || !q.capitals) return;
+    const [x, y] = [tally(p), tally(q)];
+    const out = { removed: {}, added: {}, maybe_removed: [], maybe_added: [] };
+    const has = (r, w) => wordsOf(r).has(w.toLowerCase());
+    for (const w of new Set([...x.keys(), ...y.keys()])) {
+      const d = (y.get(w) ?? 0) - (x.get(w) ?? 0);
+      if (names.has(w)) {
+        if (d < 0) out.removed[w] = -d;
+        if (d > 0) out.added[w] = d;
+      } else if (d < 0 && !has(q, w)) out.maybe_removed.push(w);
+      else if (d > 0 && !has(p, w)) out.maybe_added.push(w);
+    }
+    const kept = Object.fromEntries(Object.entries(out).filter(([, v]) => Object.keys(v).length));
+    if (Object.keys(kept).length) changes.push({ paragraph: p.id, line: p.start, starts: p.starts, ...kept });
+  });
+  return changes;
+}
+
+// A paragraph's words, lowercase, with how often each occurs.
+function wordsOf(p) {
+  if (!p.bag) {
+    p.bag = new Map();
+    for (const w of p.raw.toLowerCase().match(/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []) p.bag.set(w, (p.bag.get(w) ?? 0) + 1);
+  }
+  return p.bag;
+}
+
+// How much two paragraphs share, 0 to 1 (Dice, over the words `keep` accepts).
+function likeness(p, q, keep = () => true) {
+  let shared = 0;
+  let total = 0;
+  const [x, y] = [wordsOf(p), wordsOf(q)];
+  for (const [w, n] of x) if (keep(w)) { total += n; shared += Math.min(n, y.get(w) ?? 0); }
+  for (const [w, n] of y) if (keep(w)) total += n;
+  return total ? (2 * shared) / total : 1;
+}
+
+// Paragraphs that moved, and paragraphs replaced by something else in the same place. The
+// thresholds leave room for heavy line edits: an edited paragraph keeps most of its longer words.
+function orderChanges(as, bs) {
+  const own = as.map((p, i) => likeness(p, bs[i]));
+  const moved = [];
+  const replaced = [];
+  as.forEach((p, i) => {
+    if (own[i] >= 0.8) return;
+    let best = -1;
+    let score = Math.max(0.6, own[i] + 0.2);
+    bs.forEach((q, j) => {
+      if (j === i) return;
+      const l = likeness(p, q);
+      // Paragraph j's own original must fit that place less well, or the two are merely alike.
+      if (l > score && l > own[j]) { best = j; score = l; }
+    });
+    if (best !== -1) moved.push({ paragraph: p.id, to: bs[best].id, starts: p.starts });
+    else if (p.words >= 8 && likeness(p, bs[i], (w) => w.length > 3 && !WATCH.has(w)) < 0.2) {
+      replaced.push({ paragraph: p.id, line: p.start, starts: p.starts });
+    }
+  });
+  return { moved, replaced };
+}
+
 // What was removed from and added to a sequence, by a longest-common-subsequence diff, so one
 // dropped item does not make everything after it look changed. A changed item appears as one
-// removed and one added. Lists stop at 20 entries each.
-function differences(a, b) {
+// removed and one added. Lists stop at 20 entries each. With `placed`, an item that is now in
+// another paragraph is a difference too.
+function differences(as, bs, placed) {
+  const key = (x) => (placed ? `${x.at} ${x.text}` : x.text);
+  const a = as.map(key);
+  const b = bs.map(key);
+  const entry = (list, k) => ({ item: k + 1, near: list[k].at ? `P${list[k].at}` : "start", text: cut(list[k].text) });
   if (a.length === b.length && a.every((x, i) => x === b[i])) return null;
   const n = a.length;
   const m = b.length;
@@ -247,8 +395,8 @@ function differences(a, b) {
     const at = [];
     for (let k = 0; k < Math.max(n, m) && at.length < 20; k++) if (a[k] !== b[k]) at.push(k);
     return {
-      removed: at.filter((k) => k < n).map((k) => ({ item: k + 1, text: cut(a[k]) })),
-      added: at.filter((k) => k < m).map((k) => ({ item: k + 1, text: cut(b[k]) })),
+      removed: at.filter((k) => k < n).map((k) => entry(as, k)),
+      added: at.filter((k) => k < m).map((k) => entry(bs, k)),
       note: "compared by position; check one chapter at a time for an exact list",
     };
   }
@@ -262,8 +410,8 @@ function differences(a, b) {
   let j = 0;
   while (i < n || j < m) {
     if (i < n && j < m && a[i] === b[j]) { i++; j++; }
-    else if (j < m && (i === n || lcs[i][j + 1] >= lcs[i + 1][j])) { added.push({ item: j + 1, text: cut(b[j]) }); j++; }
-    else { removed.push({ item: i + 1, text: cut(a[i]) }); i++; }
+    else if (j < m && (i === n || lcs[i][j + 1] >= lcs[i + 1][j])) { added.push(entry(bs, j)); j++; }
+    else { removed.push(entry(as, i)); i++; }
   }
   return { removed: removed.slice(0, 20), added: added.slice(0, 20) };
 }
@@ -290,9 +438,10 @@ const rev = splitFrontMatter(read(revFile));
 const A = parse(orig.body);
 const B = parse(rev.body);
 
+const sameCount = A.paragraphs.length === B.paragraphs.length;
 const locked = {};
 for (const c of CATEGORIES) {
-  const diff = differences(A.items[c], B.items[c]);
+  const diff = differences(A.items[c], B.items[c], sameCount);
   locked[c] = { same: !diff, original: A.items[c].length, revised: B.items[c].length, ...(diff ?? {}) };
 }
 
@@ -309,7 +458,8 @@ for (const d of A.draftBlocks) {
 }
 const draftNotes = { original: A.draftBlocks.length, added: remaining.length, ...(missing.length ? { missing } : {}) };
 
-const paragraphs = { original: A.paragraphs.length, revised: B.paragraphs.length, same_count: A.paragraphs.length === B.paragraphs.length };
+const paragraphs = { original: A.paragraphs.length, revised: B.paragraphs.length, same_count: sameCount,
+  ...(sameCount ? orderChanges(A.paragraphs, B.paragraphs) : { moved: [], replaced: [] }) };
 
 const watchedChanges = [];
 if (paragraphs.same_count) {
@@ -333,12 +483,14 @@ const sum = (ps) => ps.reduce((n, p) => n + p.words, 0);
 const report = {
   original: origFile,
   revised: revFile,
-  ok: Object.values(locked).every((l) => l.same) && frontMatter.same && !missing.length && paragraphs.same_count,
+  ok: Object.values(locked).every((l) => l.same) && frontMatter.same && !missing.length && sameCount
+    && !paragraphs.moved.length && !paragraphs.replaced.length,
   locked,
   front_matter: frontMatter,
   draft_notes: draftNotes,
   paragraphs,
   watched: paragraphs.same_count ? watchedChanges : "not compared: the number of paragraphs changed",
+  names: sameCount ? nameChanges(A.paragraphs, B.paragraphs) : "not compared: the number of paragraphs changed",
   prose_words: { original: sum(A.paragraphs), revised: sum(B.paragraphs) },
 };
 console.log(JSON.stringify(report, null, 2));

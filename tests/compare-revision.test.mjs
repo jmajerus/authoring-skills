@@ -87,3 +87,88 @@ test("digits inside a name are not numbers; a changed figure still fails", () =>
   assert.equal(compare(original, write("b.md", "It holds thirteen schemes in SKOS, the W3C's model. One in 277 papers was affected.\n")).exit, 0);
   assert.equal(compare(original, write("c.md", "It holds thirteen schemes in SKOS. One in 278 papers was affected.\n")).exit, 1);
 });
+
+// Writes two drafts to a temporary folder and compares them.
+function compareText(a, b) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "revision-"));
+  fs.writeFileSync(path.join(dir, "a.md"), a);
+  fs.writeFileSync(path.join(dir, "b.md"), b);
+  return compare(path.join(dir, "a.md"), path.join(dir, "b.md"));
+}
+const fails = (a, b, kinds) => {
+  const { exit, report } = compareText(a, b);
+  assert.equal(exit, 1, `should fail: ${b}`);
+  if (kinds) assert.deepEqual(changed(report), kinds);
+  return report;
+};
+const passes = (a, b) => {
+  const { exit, report } = compareText(a, b);
+  assert.equal(exit, 0, `should pass: ${JSON.stringify(report)}`);
+  return report;
+};
+
+test("a changed name is reported, and does not fail the check", () => {
+  const start = passes("John reviewed the draft.\n", "Jane reviewed the draft.\n");
+  assert.deepEqual([start.names[0].maybe_removed, start.names[0].maybe_added], [["John"], ["Jane"]]);
+  const inside = passes("The draft was read by Mary Smith.\n", "The draft was read by Mary Smyth.\n");
+  assert.deepEqual([inside.names[0].removed, inside.names[0].added], [{ Smith: 1 }, { Smyth: 1 }]);
+  // Known from elsewhere in the draft to be a name, so no longer a maybe.
+  const known = passes("John read it.\n\nWe thanked John.\n", "Jane read it.\n\nWe thanked John.\n");
+  assert.deepEqual(known.names[0].removed, { John: 1 });
+  // A new opening word that the paragraph already had is not a name.
+  assert.deepEqual(passes("Some text was here.\n", "Text was here.\n").names, []);
+});
+
+test("a writer's .draft note must survive exactly", () => {
+  const note = (words) => `Prose here.\n\n::: {.note .draft}\n${words}\n:::\n`;
+  passes(note("Writer's *note*."), note("Writer's *note*."));
+  for (const words of ["Writer's note.", "Writers *note*.", "Writer’s *note*."]) {
+    assert.equal(fails(note("Writer's *note*."), note(words)).draft_notes.missing.length, 1);
+  }
+});
+
+test("a locked item that moves to another paragraph fails", () => {
+  fails("It opened in 2026.\n\nIt closed later.\n", "It opened.\n\nIt closed later in 2026.\n", ["numbers"]);
+  fails("# T\n\nFirst one.\n\n## H\n\nSecond one.\n", "# T\n\n## H\n\nFirst one.\n\nSecond one.\n", ["headings"]);
+  fails("First one.\n\n<!-- c -->\n\nSecond one.\n", "First one.\n\nSecond one.\n\n<!-- c -->\n", ["comments"]);
+  // Rewrapping a line around a comment moves nothing.
+  passes("A one <!-- c --> two\nthree.\n", "A one\n<!-- c --> two three.\n");
+});
+
+test("moved and replaced paragraphs fail; a heavy edit passes", () => {
+  const a = "The library keeps every book on a shelf.";
+  const b = "Visitors seldom notice the catalogue near the door.";
+  const swapped = fails(`${a}\n\n${b}\n`, `${b}\n\n${a}\n`);
+  assert.deepEqual(swapped.paragraphs.moved.map((m) => [m.paragraph, m.to]), [["P1", "P2"], ["P2", "P1"]]);
+  const replaced = fails(`${a}\n\n${b}\n`, `${a}\n\nPenguins swim remarkably well beneath antarctic ice.\n`);
+  assert.deepEqual(replaced.paragraphs.replaced.map((r) => r.paragraph), ["P2"]);
+  passes(`${a}\n\n${b}\n`, `The library shelves every book.\n\nFew visitors notice the catalogue.\n`);
+});
+
+test("a fence line is compared exactly", () => {
+  fails("::: {.note}\nText.\n:::\n", ":::  {.note}\nText.\n:::\n", ["fences"]);
+  fails("::: {.note}\nText.\n:::\n", ":::: {.note}\nText.\n::::\n", ["fences"]);
+});
+
+test("Setext headings are locked, and a rule or a list is not mistaken for one", () => {
+  for (const line of ["===", "---"]) fails(`Old Title\n${line}\n\nText.\n`, `New Title\n${line}\n\nText.\n`, ["headings"]);
+  passes("Text to trim.\n\n---\n\nMore.\n", "Text.\n\n---\n\nMore.\n");
+  passes("- one long item\n- two\n---\n", "- one item\n- two\n---\n");
+});
+
+test("reference links and their definitions are locked", () => {
+  const draft = (use, def = '[id]: https://example.org "Title"') => `See ${use} for more.\n\n${def}\n`;
+  for (const [from, to] of [["[the page][id]", "[this page][id]"], ["[the page][id]", "[the page][other]"], ["[id][]", "[the id][]"], ["[id]", "the id"]]) {
+    fails(draft(from), draft(to), ["links"]);
+  }
+  fails(draft("[the page][id]"), draft("[the page][id]", "[id]: https://example.com"), ["links"]);
+  passes("See [the old] page.\n", "See [the] page.\n"); // no definition, so not a link
+});
+
+test("straight single quotation marks lock their words; apostrophes don't", () => {
+  fails("They call it 'fixed' today.\n", "They call it 'mended' today.\n", ["quoted"]);
+  fails("She wrote 'it doesn't matter' there.\n", "She wrote 'it doesn't count' there.\n", ["quoted"]);
+  passes("They call it 'fixed' now.\n", "They call it ‘fixed’ now.\n");
+  passes("The writers' really long notes and the editors' notes.\n", "The writers' long notes and the editors' notes.\n");
+  passes("In the '90s the really big writers' rooms grew.\n", "In the '90s the big writers' rooms grew.\n");
+});
