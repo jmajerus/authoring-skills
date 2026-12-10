@@ -22,7 +22,20 @@ For a writer who does the writing themselves. Each hands back a report, and all 
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
 | [reading-gaps](reading-gaps/SKILL.md) | What am I missing on this topic? | Works held but not citable, never quoted, or without text, and works the owner's books cite that are not held |
 
-[shared/library.md](shared/library.md) is what every skill here has in common: the tools, the three kinds of holding,
+## Revising prose
+
+For a draft that already exists, the writer's own or one the skills above drafted. Both propose every edit,
+apply only the ones the writer approves to a copy, and never touch quotations, citations, numbers, headings, or
+IASP markup. Neither needs the library.
+
+| Skill | The writer asks | It hands back |
+|---|---|---|
+| [copyedit](copyedit/SKILL.md) | Proofread this, or tighten it | Grammar, spelling, and filler fixed; anything that would touch meaning listed as a note, not edited |
+| [revision-pass](revision-pass/SKILL.md) | Revise this, or tell me what's weak | Questions about the argument and claims first, then clarity, euphemism, concision, and fluency edits one kind at a time, rated by severity, with an effort setting and a section-by-section mode for long drafts; a log and, if wanted, an AI-disclosure statement |
+
+copyedit is the one to give a smaller model: its rules are mechanical where revision-pass's need judgment.
+
+[shared/library.md](shared/library.md) is what every research and writing skill here has in common: the tools, the three kinds of holding,
 keys, page numbers, and how much of a passage to save. Each skill folder reaches it through a `library.md` symlink.
 
 ## Smaller models
@@ -33,11 +46,14 @@ keys, page numbers, and how much of a passage to save. Each skill folder reaches
 ## Checks
 
 [scripts/check-draft.mjs](scripts/check-draft.mjs) checks a cited-article draft, through a symlink in that
-skill's folder. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
+skill's folder. [scripts/compare-revision.mjs](scripts/compare-revision.mjs), linked from copyedit and revision-pass, compares a
+revised draft with its original: it fails when anything locked changed, and lists the negations, hedges,
+quantifiers, and connectives that were added or removed. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
 the bibliography when it validates and renders.
 
 [examples/](examples/) holds finished pieces by skill, each with its quotes' saved text: one from cited-article,
-and two portal-article essays with their iasp-mcp renders. `node --test` runs the checker over each example and over excerpts of a saved passage, and checks that every skill folder has a
+and two portal-article essays with their iasp-mcp renders. `node --test` runs the checker over each example and over excerpts of a saved passage, runs compare-revision over
+the fixtures in [tests/fixtures/revision](tests/fixtures/revision), and checks that every skill folder has a
 well-formed `SKILL.md` whose links resolve.
 
 [tools-used.json](tools-used.json) lists the MCP tools the skills call, by service. The suite's ops server

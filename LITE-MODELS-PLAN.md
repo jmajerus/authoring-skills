@@ -86,6 +86,9 @@ counter-reading, and gap-finding are left out: they need many passages held in m
 - Try quote-harvest, concept-dossier, and reading-gaps on Haiku 5.5. quote-harvest writes to
   the quote store, so it needs a go-ahead and a book chosen for it.
 - Measure the size of the full tool list instead of estimating it.
+- Try copyedit on Haiku 5.5, and on a local model that passes stage 1. It calls no portal tool
+  unless the draft has IASP markup, and its script does the checking, so it may suit a small
+  context better than the research aids.
 
 ## Open questions
 
