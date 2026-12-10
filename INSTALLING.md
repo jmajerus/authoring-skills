@@ -119,8 +119,8 @@ This also applies to import tools that copy the skill directory.
    portal connection and authentication in that host.
 4. For `cited-article`, check that `check-draft.mjs` resolves and that `node`
    and `pandoc` are available in the agent's execution environment. For `copyedit`
-   and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs. For any
-   skill, check that `library.md` in its folder opens.
+   and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs. For the
+   other skills, check that `library.md` in each folder opens.
 
 If a skill is missing, check the scope, exact directory names and `SKILL.md`
 locations, then reload. Check for duplicate names in another scope or disabled
