@@ -23,7 +23,7 @@ agents need the files and dependencies in the environment where the agent runs.
   `concept-dossier`, `counter-reading`, `reading-gaps`) use holdings, corpus,
   quote, and terminology; `draft-check` also uses iasp. They need no local tools.
 - `copyedit` and `revision-pass` need no MCP server. Node.js 18 or later runs their
-  check script; when the portal is connected they also call iasp's
+  check script, and Pandoc is recommended: without it the check is less strict; when the portal is connected they also call iasp's
   `validate_markdown` on drafts with IASP blocks or quote markers.
 - The agent needs access to the skill files, the relevant MCP tools, and, for
   local checking, permission to run the commands and read the draft files.
@@ -119,7 +119,7 @@ This also applies to import tools that copy the skill directory.
    portal connection and authentication in that host.
 4. For `cited-article`, check that `check-draft.mjs` resolves and that `node`
    and `pandoc` are available in the agent's execution environment. For `copyedit`
-   and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs. For the
+   and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs; `pandoc` is recommended. For the
    other skills, check that `library.md` in each folder opens.
 
 If a skill is missing, check the scope, exact directory names and `SKILL.md`

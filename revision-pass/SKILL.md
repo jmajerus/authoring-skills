@@ -99,7 +99,9 @@ yours to fix: mention it in the handover and point to draft-check, which settles
 The work needs no MCP server. From the Authoring Portal it uses one tool, iasp's
 `validate_markdown`, when the draft has IASP blocks or quote markers. Tool names carry a prefix
 that changes with the portal's configuration: find the tool by the end of its name. The check
-script needs Node 18 or later. The repository's `tools-used.json` lists what each skill calls;
+script needs Node 18 or later. Pandoc is recommended: with it, the script reads the drafts the way
+the renderer does and checks strictly; without it, a simpler scanner stands in and can miss things.
+The report's `parser` says which ran, and so should the handover. The repository's `tools-used.json` lists what each skill calls;
 change it if this skill's calls change.
 
 ## 1. Read and number
@@ -110,7 +112,8 @@ check compares files. Then run:
     node <skill dir>/compare-revision.mjs --paragraphs <draft.md>
 
 It numbers the paragraphs of prose P1, P2… in the order the check will compare them, and marks
-the ones that are locked. Use its numbers, and number sentences within a paragraph yourself:
+the ones that are locked. Run it where you will run the check, so both use the same parser. Use
+its numbers, and number sentences within a paragraph yourself:
 P4.S2. Without a shell, number by hand the same way: every paragraph of prose, including those
 inside notes. A run of lines with no blank line between them is one paragraph, so a tight list
 or a table counts as one. Headings, block quotes, footnotes, code, and fence lines are not
@@ -219,7 +222,8 @@ put the counts and the first kind in the message.
    that go through the iasp renderer.
 3. Run `node <skill dir>/compare-revision.mjs <original> <revised>`. It exits 1 when anything
    locked changed or moved to another paragraph, a paragraph was added, cut, moved, or replaced
-   (`paragraphs`), or a `.draft` note the writer left is gone or altered.
+   (`paragraphs`), or a `.draft` note the writer left is gone or altered. It exits 2 when it could
+   not check, and says why.
    `locked.<kind>.removed` and `.added` show exactly what changed. Each is your error: restore the
    original there and run the check again. `watched` lists, per paragraph, the small words that
    carry how sure a claim is or how it connects (not, may, all, only, because, but…) that were
@@ -254,7 +258,8 @@ Start with where the revised copy is, and that the original is untouched. Then, 
 
 - edits applied, refused, and turned into questions, by kind; words before and after
 - each `watched` change, with the edit it belongs to
-- the checks run and their results, and any skipped, with the reason
+- the checks run and their results, with the parser the check script used (`pandoc`, or
+  `fallback`, which is less strict), and any skipped, with the reason
 - questions still open
 - locked things that looked wrong, such as a typo inside a quote, with draft-check as the way to
   settle them

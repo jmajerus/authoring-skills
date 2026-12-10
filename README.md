@@ -48,12 +48,14 @@ keys, page numbers, and how much of a passage to save. Each skill folder reaches
 [scripts/check-draft.mjs](scripts/check-draft.mjs) checks a cited-article draft, through a symlink in that
 skill's folder. [scripts/compare-revision.mjs](scripts/compare-revision.mjs), linked from copyedit and revision-pass, compares a
 revised draft with its original: it fails when anything locked changed or a paragraph moved, and lists the names, negations, hedges,
-quantifiers, and connectives that were added or removed. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
+quantifiers, and connectives that were added or removed. It reads both drafts with Pandoc, using
+iasp-mcp's reader options; where Pandoc isn't installed, a simpler and less strict scanner stands in,
+and the report says so. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
 the bibliography when it validates and renders.
 
 [examples/](examples/) holds finished pieces by skill, each with its quotes' saved text: one from cited-article,
 and two portal-article essays with their iasp-mcp renders. `node --test` runs the checker over each example and over excerpts of a saved passage, runs compare-revision over
-the fixtures in [tests/fixtures/revision](tests/fixtures/revision), and checks that every skill folder has a
+the fixtures in [tests/fixtures/revision](tests/fixtures/revision) with each parser, and checks that every skill folder has a
 well-formed `SKILL.md` whose links resolve.
 
 [tools-used.json](tools-used.json) lists the MCP tools the skills call, by service. The suite's ops server

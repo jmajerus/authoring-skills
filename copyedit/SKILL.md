@@ -62,6 +62,10 @@ Read the whole draft. Save pasted text to a file first. Run:
     node <skill dir>/compare-revision.mjs --paragraphs <draft.md>
 
 It numbers the paragraphs P1, P2… and marks the locked ones. Number sentences yourself: P4.S2.
+The script needs Node 18 or later. Pandoc is recommended: with it, the script reads the draft the
+way the renderer does and checks strictly; without it, a simpler scanner stands in and can miss
+things. Run both commands, this one and the check in step 6, in the same place.
+
 Without a shell, number every paragraph of prose by hand; skip headings, block quotes, footnotes,
 code, and fence lines.
 
@@ -115,7 +119,7 @@ At `effort=low`, if there is nothing to fix, say so and stop.
    cannot write there, use the working folder and say where.
 2. Run `node <skill dir>/compare-revision.mjs <original> <revised>`. If it exits 1, something
    locked changed: `locked.<kind>.removed` and `.added` show what. Restore the original there and
-   run it again. Every entry under `watched` is a word from the list in Rules that changed; the
+   run it again. If it exits 2, it could not check: it says why. Every entry under `watched` is a word from the list in Rules that changed; the
    only one allowed is a collapsed doubled hedge. Restore any other. `names` lists capitalized
    words that changed: restore each one that is a name. `paragraphs.moved` and `.replaced` list
    paragraphs that are no longer where, or what, they were: put them back.
@@ -137,5 +141,6 @@ than that is revision-pass's job.
 
 Hand over briefly: where the copy is, and that the original is untouched; edits applied and
 refused; the notes, with the suggestion to use revision-pass for them; the checks and their
-results; and any typo you saw inside a quotation, with draft-check as the way to settle it.
+results, including which parser ran (`parser` in the report: `pandoc`, or `fallback`, which is
+less strict); and any typo you saw inside a quotation, with draft-check as the way to settle it.
 Don't overwrite, move, publish, or commit anything unless asked.
