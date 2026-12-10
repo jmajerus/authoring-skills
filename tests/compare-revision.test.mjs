@@ -216,6 +216,17 @@ for (const mode of ["pandoc", "fallback"]) {
     fails(curly("this"), curly("that"), ["quoted"]);
   });
 
+  test("digits with a letter after them stay locked", () => {
+    for (const [a, b] of [["1990s", "1980s"], ["5km", "50km"], ["3rd", "4th"]]) {
+      fails(`It was the ${a} mark.\n`, `It was the ${b} mark.\n`, ["numbers"]);
+    }
+  });
+
+  test("a comment is compared as written, spaces and all", () => {
+    fails("Text.\n\n<!-- old -->\n", "Text.\n\n<!--  old -->\n", ["comments"]);
+    fails("Some <!-- old --> text.\n", "Some <!--  old --> text.\n", ["comments"]);
+  });
+
   test("a number keeps its sign", () => {
     fails("The change was -5 points.\n", "The change was 5 points.\n", ["numbers"]);
     fails("The change was −5 points.\n", "The change was +5 points.\n", ["numbers"]);

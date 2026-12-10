@@ -233,7 +233,7 @@ put the counts and the first kind in the message.
    repetition, or an answered question, or else not be a name. Restore any other. An answered question may bring in a new number (a date
    or figure the writer supplied): the check reports it under `numbers`, and it is not an error.
    Name it in the handover, and likewise a paragraph under `replaced` that the writer asked to have
-   rewritten. Digits inside a word (W3C, MP3) belong to a name and are not
+   rewritten. Digits after a letter (W3C, MP3) belong to a name and are not
    checked as numbers.
 4. If the draft has IASP blocks or quote markers and the session has the portal, call
    `validate_markdown` with the original's text and then the copy's, in `markdown`; the server

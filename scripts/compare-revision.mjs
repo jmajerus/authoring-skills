@@ -18,8 +18,8 @@
 // footnotes; paragraphs inside .epigraph or .disclosure blocks, and a paragraph after a quote marker
 // that has no quotation marks to show where the quote is; inline spans with attributes; links and
 // URLs; citations; footnote references; words inside quotation marks; numbers with their sign (not
-// digits inside a word such as W3C). Quotation-mark style, dash style, emphasis markers, and line
-// wrapping are not differences.
+// digits after a letter, as in W3C). Quotation-mark style, dash style, emphasis markers, and line
+// wrapping are not differences, except inside a comment, which is compared as written.
 // .draft blocks (IASP stage notes) are set aside: the original's must all still be there, exactly
 // as they were, and any the revision added are counted.
 // Paragraphs: the same number, none moved, and none replaced by one that shares almost no words
@@ -80,7 +80,8 @@ const normQuote = (s) => norm(s.replace(/[“”"]/g, "").replace(/[‘’']/g, 
   .replace(/[‐‑‒–—―]/g, "-").replace(/[*_]/g, ""));
 const QUOTE_MARKER = /<!--\s*(?:corpus:)?quote\s+\d+(?:(?!-->)[\s\S])*-->\s*$/;
 const BARE_URL = /<https?:\/\/[^>\s]+>|https?:\/\/[^\s)>\]]+/g;
-// Digits glued to a letter before them belong to a name (W3C, MP3), not a number.
+// Digits glued to a letter before them belong to a name (W3C, MP3), not a number. Digits
+// with a letter after them stay locked: 3D is a name, but 1990s, 5km, and 3rd are figures.
 // A sign belongs to its number (-5, +3, −2) unless it follows a word or another number.
 const NUMBER = /(?:(?<![\p{L}\p{N}])[+\-−](?=\d))?(?<!\p{L})\d(?:[\d,.:/–-]*\d)?/gu;
 
@@ -168,7 +169,7 @@ function parseWithPandoc(body) {
   const paragraphs = [];
   let at = 0; // the paragraph being read, or for a block the number of paragraphs before it
   let last = null; // "marker" after a quote marker
-  const add = (category, text) => items[category].push({ text: norm(text), at });
+  const add = (category, text) => items[category].push({ text: category === "comments" ? text.trim() : norm(text), at });
 
   // A locked node written out, to compare and to show. `notes` records the footnotes inside it.
   const attr = ([id, classes, pairs]) => {
@@ -444,7 +445,7 @@ function scan(body) {
   const raw = []; // each comment as written, to put back inside code
   const text = body.replace(/<!--[\s\S]*?-->/g, (m) => {
     raw.push(m);
-    add("comments", norm(m), 0); // placed when its line is reached, below
+    add("comments", m, 0); // placed when its line is reached, below
     const lines = m.split("\n").length - 1;
     // Keep the line count so paragraph line numbers stay right.
     return (/^<!--\s*(?:corpus:)?quote\s+\d+/.test(m) ? MARK : HIDE) + "\n".repeat(lines);
