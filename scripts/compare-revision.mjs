@@ -7,15 +7,19 @@
 //        node compare-revision.mjs --paragraphs <draft.md>    (the paragraph numbers, P1, P2…)
 //
 // Locked (must be identical, in order, and by the same paragraph): front matter other than ai-disclosure and provenance;
-// HTML comments, including <!-- quote <id> --> markers; code; headings and rules; IASP fence
-// lines; block quotes; footnote definitions; paragraphs inside .epigraph or .disclosure blocks,
+// HTML comments, including <!-- quote <id> --> markers; code, fenced or indented, with any comment
+// inside it compared as written; headings and rules; IASP fence lines, exactly; block quotes,
+// lazy continuation lines included; footnote definitions, indented up to three spaces or not; paragraphs inside .epigraph or .disclosure blocks,
 // and a paragraph after a quote marker that has no quotation marks to show where the quote is;
 // inline spans with attributes; links and URLs; citations; footnote references; words inside
-// quotation marks; numbers (not digits inside a word such as W3C). Quotation-mark style, dash style,
+// quotation marks, however long; numbers with their sign (not digits inside a word such as W3C). Quotation-mark style, dash style,
 // emphasis markers, and line wrapping are not differences, except in a fence line or a .draft note.
 // .draft blocks (IASP stage notes) are set aside: the original's must all still be there, exactly
 // as they were, and any the revision added are counted.
-// Paragraphs: the same number, none moved, and none replaced by one that shares almost no words.
+// Paragraphs: the same number, none moved, and none replaced by one that shares almost no words
+// (a short one: no words, and little of its spelling).
+// This is a backstop written for the Markdown these drafts use, not a full CommonMark parser. Where
+// it can't tell what a line is, it errs toward locking it.
 // Watched (reported, never a failure on its own): per paragraph, negations, modals, hedges,
 // evidence verbs, quantifiers, and connectives that were added or removed; and names. Names are
 // told by their capital letters, which is a guess, and an approved edit may name whom a pronoun
@@ -59,7 +63,7 @@ const OPENERS = new Set(("the a an this that these those it its he she they we y
 
 const MARK = "\u0002"; // stands in for a <!-- quote <id> --> marker
 const HIDE = "\u0001"; // stands in for any other comment
-const FN_DEF = /^\[\^[^\]]+\]:/;
+const FN_DEF = /^\s{0,3}\[\^[^\]]+\]:/;
 // A reference link's definition: [id]: url "title"
 const LINK_DEF = /^\s{0,3}\[(?![\^@])([^\[\]]+)\]:\s*(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?(?:\s*\{[^}]*\})?\s*$/;
 const LINK_TITLE = /^\s+(?:"[^"]*"|'[^']*'|\([^)]*\))\s*$/;
@@ -111,6 +115,12 @@ function fenceClasses(line) {
   return attrs.split(/[\s.]+/).filter(Boolean);
 }
 
+// Whether a line opens a block of its own, so it can't be a lazy line of a block quote.
+function startsBlock(line) {
+  return /^\s{0,3}(?:`{3,}|~{3,}|:{3,}|#{1,6}(?:\s|$)|([-*_])(?:\s*\1){2,}\s*$|(?:[-*+]|\d+[.)])\s)/.test(line)
+    || FN_DEF.test(line) || /^(?: {4}|\t)/.test(line);
+}
+
 function parse(body) {
   const items = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   const draftBlocks = [];
@@ -119,7 +129,9 @@ function parse(body) {
   // Every item keeps the paragraph it is in (or, for a block, the number of paragraphs before it).
   const add = (category, text, at = paragraphs.length) => items[category].push({ text, at });
 
+  const raw = []; // each comment as written, to put back inside code
   const text = body.replace(/<!--[\s\S]*?-->/g, (m) => {
+    raw.push(m);
     add("comments", norm(m), 0); // placed when its line is reached, below
     const lines = m.split("\n").length - 1;
     // Keep the line count so paragraph line numbers stay right.
@@ -151,10 +163,12 @@ function parse(body) {
     const firstComment = comments;
     comments += (line.match(/[\u0001\u0002]/g) ?? []).length;
     const placeComments = (at) => { for (let k = firstComment; k < comments; k++) items.comments[k].at = at; };
+    // The line as written, comments and all, for code.
+    const asWritten = () => { let k = firstComment; return line.replace(/[\u0001\u0002]/g, () => raw[k++]); };
     placeComments(paragraphs.length + (para ? 1 : 0));
 
     if (code) {
-      code.lines.push(line);
+      code.lines.push(asWritten());
       if (new RegExp(`^\\s{0,3}${code.fence[0] === "`" ? "`" : "~"}{${code.fence.length},}\\s*$`).test(line)) {
         add("code", code.lines.join("\n"));
         code = null;
@@ -175,21 +189,45 @@ function parse(body) {
       if (!FN_DEF.test(line) && (indented || !fn.sawBlank)) { fn.lines.push(line); fn.sawBlank = false; continue; }
       endFn();
     }
-    if (bq && !/^\s{0,3}>/.test(line)) endBq();
+    if (bq && !/^\s{0,3}>/.test(line)) {
+      // A line that starts no block of its own continues the quoted paragraph (a lazy line).
+      if (!blank && !startsBlock(line) && line.replace(/[\u0001\u0002\s]/g, "") !== "") {
+        bq.push(line);
+        continue;
+      }
+      endBq();
+    }
 
     if (blank) { endPara(); continue; }
 
+    // An indented code block: four spaces or a tab where no paragraph is running. Inside a list
+    // this may be a continued item instead; it is locked either way.
+    if (!para && /^(?: {4}|\t)/.test(line)) {
+      const block = [asWritten()];
+      while (i + 1 < lines.length && (/^(?: {4}|\t)/.test(lines[i + 1]) ||
+        (lines[i + 1].trim() === "" && /^(?: {4}|\t)/.test(lines[i + 2] ?? "")))) {
+        i++;
+        const before = comments;
+        comments += (lines[i].match(/[\u0001\u0002]/g) ?? []).length;
+        let k = before;
+        block.push(lines[i].replace(/[\u0001\u0002]/g, () => raw[k++]));
+      }
+      add("code", block.join("\n"));
+      last = "code";
+      continue;
+    }
+
     const codeOpen = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
-    if (codeOpen) { endPara(); code = { fence: codeOpen[1], lines: [line] }; last = "code"; continue; }
+    if (codeOpen) { endPara(); code = { fence: codeOpen[1], lines: [asWritten()] }; last = "code"; continue; }
 
     if (/^\s{0,3}:{3,}/.test(line)) {
       endPara();
       last = "fence";
-      if (/^\s{0,3}:{3,}\s*$/.test(line)) { stack.pop(); add("fences", line.trimEnd()); continue; }
+      if (/^\s{0,3}:{3,}\s*$/.test(line)) { stack.pop(); add("fences", line); continue; }
       const classes = fenceClasses(line);
       if (classes.includes("draft")) { draft = { depth: 1, lines: [line] }; continue; }
       stack.push({ classes });
-      add("fences", line.trimEnd());
+      add("fences", line);
       continue;
     }
     if (/^\s{0,3}#{1,6}(?:\s|$)/.test(line)) { endPara(); add("headings", norm(line)); last = "heading"; continue; }
@@ -270,9 +308,10 @@ function parse(body) {
     take(/<https?:\/\/[^>\s]+>|https?:\/\/[^\s)>\]]+/g, "links");
     // A straight single quote opens a quotation only where no letter comes before it, and not in a
     // clipped word ('90s, 'em). A plural possessive inside one ('the writers' own') ends it early.
-    take(/“[^”]*”|"[^"]*"|‘(?:[^‘’]|’(?=\p{L})){0,200}’(?!\p{L})|(?<![\p{L}\p{N}'’])'(?!\d\ds?\b|(?:tis|twas|em|til|cause|n)\b)(?=[^\s'])(?:[^']|'(?=\p{L})){0,200}(?<=\S)'(?![\p{L}\p{N}])/giu, "quoted", normQuote);
+    take(/“[^”]*”|"[^"]*"|‘(?:[^‘’]|’(?=\p{L}))*’(?!\p{L})|(?<![\p{L}\p{N}'’])'(?!\d\ds?\b|(?:tis|twas|em|til|cause|n)\b)(?=[^\s'])(?:[^']|'(?=\p{L}))*(?<=\S)'(?![\p{L}\p{N}])/giu, "quoted", normQuote);
     // Digits glued to a letter before them belong to a name (W3C, MP3), not a number.
-    take(/(?<!\p{L})\d(?:[\d,.:/–-]*\d)?/gu, "numbers", (m) => m);
+    // A sign belongs to its number (-5, +3, −2) unless it follows a word or another number.
+    take(/(?:(?<![\p{L}\p{N}])[+\-−](?=\d))?(?<!\p{L})\d(?:[\d,.:/–-]*\d)?/gu, "numbers", (m) => m);
     p.watch = watched(s);
     p.prose = s;
   });
@@ -354,6 +393,23 @@ function likeness(p, q, keep = () => true) {
   return total ? (2 * shared) / total : 1;
 }
 
+// How much of their spelling two paragraphs share, 0 to 1 (Dice, over letter pairs), so a short
+// paragraph with a typo fixed is not taken for a replacement.
+function spelling(p, q) {
+  const pairs = (s) => {
+    const t = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ");
+    const out = new Map();
+    for (let k = 0; k < t.length - 1; k++) { const g = t.slice(k, k + 2); if (!g.includes(" ")) out.set(g, (out.get(g) ?? 0) + 1); }
+    return out;
+  };
+  const [x, y] = [pairs(p.raw), pairs(q.raw)];
+  let shared = 0;
+  let total = 0;
+  for (const [g, n] of x) { total += n; shared += Math.min(n, y.get(g) ?? 0); }
+  for (const [, n] of y) total += n;
+  return total ? (2 * shared) / total : 1;
+}
+
 // Paragraphs that moved, and paragraphs replaced by something else in the same place. The
 // thresholds leave room for heavy line edits: an edited paragraph keeps most of its longer words.
 function orderChanges(as, bs) {
@@ -371,7 +427,8 @@ function orderChanges(as, bs) {
       if (l > score && l > own[j]) { best = j; score = l; }
     });
     if (best !== -1) moved.push({ paragraph: p.id, to: bs[best].id, starts: p.starts });
-    else if (p.words >= 8 && likeness(p, bs[i], (w) => w.length > 3 && !WATCH.has(w)) < 0.2) {
+    else if (p.words >= 8 ? likeness(p, bs[i], (w) => w.length > 3 && !WATCH.has(w)) < 0.2
+      : likeness(p, bs[i]) === 0 && spelling(p, bs[i]) < 0.5) {
       replaced.push({ paragraph: p.id, line: p.start, starts: p.starts });
     }
   });

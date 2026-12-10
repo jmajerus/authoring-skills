@@ -172,3 +172,44 @@ test("straight single quotation marks lock their words; apostrophes don't", () =
   passes("The writers' really long notes and the editors' notes.\n", "The writers' long notes and the editors' notes.\n");
   passes("In the '90s the really big writers' rooms grew.\n", "In the '90s the big writers' rooms grew.\n");
 });
+
+test("indented footnote definitions are locked", () => {
+  fails("Text.[^n]\n\n  [^n]: A note checked against the e-book.\n", "Text.[^n]\n\n  [^n]: A note verified against the e-book.\n", ["footnotes"]);
+});
+
+test("a comment inside code is compared as written", () => {
+  fails("Text.\n\n```html\n<!-- old -->\n```\n", "Text.\n\n```html\n<!-- new -->\n```\n", ["code", "comments"]);
+  fails("Text.\n\n    <!-- old --> x\n", "Text.\n\n    <!-- new --> x\n", ["code", "comments"]);
+});
+
+test("a lazy continuation line belongs to its block quote", () => {
+  fails("> The quoted words\ncontinue on this line.\n\nProse.\n", "> The quoted words\ncarry on along this line.\n\nProse.\n", ["block_quotes"]);
+  // A heading, a list, or a fence after a quote is not a lazy line.
+  passes("> Quoted.\n# Heading\n\nSome really plain prose.\n", "> Quoted.\n# Heading\n\nSome plain prose.\n");
+});
+
+test("indented code blocks are locked", () => {
+  fails("Text.\n\n    const a = 1;\n    const b = 2;\n", "Text.\n\n    const a = 1;\n    const c = 2;\n", ["code"]);
+  fails("Text.\n\n    one line\n\n    after a blank\n", "Text.\n\n    one line\n\n    after the blank\n", ["code"]);
+  // An indented line that continues a paragraph is prose.
+  passes("A paragraph that is really\n    long and wrapped.\n", "A paragraph that is\n    long and wrapped.\n");
+});
+
+test("a single-quoted passage of any length is locked", () => {
+  const long = (word) => `She wrote '${"many words of the passage ".repeat(12)}and ${word} at the end' that day.\n`;
+  fails(long("this"), long("that"), ["quoted"]);
+  const curly = (word) => `She wrote ‘${"many words of the passage ".repeat(12)}and ${word} at the end’ that day.\n`;
+  fails(curly("this"), curly("that"), ["quoted"]);
+});
+
+test("a number keeps its sign", () => {
+  fails("The change was -5 points.\n", "The change was 5 points.\n", ["numbers"]);
+  fails("The change was −5 points.\n", "The change was +5 points.\n", ["numbers"]);
+  passes("COVID-19 and pages 10-12 were very hard.\n", "COVID-19 and pages 10-12 were hard.\n");
+});
+
+test("a short paragraph can't be replaced; a typo in one can be fixed", () => {
+  const replaced = fails("Long enough opening paragraph stays here.\n\nNo evidence.\n", "Long enough opening paragraph stays here.\n\nPenguins.\n");
+  assert.deepEqual(replaced.paragraphs.replaced.map((r) => r.paragraph), ["P2"]);
+  passes("Long enough opening paragraph stays here.\n\nRecieve.\n", "Long enough opening paragraph stays here.\n\nReceive.\n");
+});
