@@ -79,7 +79,10 @@ notes (a `research/` or `notes/` folder), and then say where.
 4. **Strongest passages**, five to ten, each reported the way library.md describes, with a
    line on what it would do in a piece.
 5. **Thin spots**: phrasings that found nothing, sides of the question no book takes, works
-   that can be cited but not quoted.
+   that can be cited but not quoted. When the library is thin, `find_open_books` with the
+   topic's phrasings and name up to three free books whose catalogue description treats the
+   topic, each with its `book` id and catalogue. They are candidates for the owner to get, not
+   sources: nothing in them can be read or cited until they are added.
 6. **Next**: one line each for the steps that fit, such as collecting quotes from one book
    (quote-harvest), following the concept through the library (concept-dossier), or writing
    the piece (portal-article).

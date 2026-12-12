@@ -1,6 +1,6 @@
 ---
 name: reading-gaps
-description: Find what the owner's library is missing on a topic, through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Reports four kinds of gap: works held that cannot yet be cited and why, paper books quoted from memory with no text to check against, e-books that treat the topic and have never been quoted from, and works the owner's own books cite on the topic that the library does not hold. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_work, search_corpus, search_quotes) and the person asks what they are missing, what to read or get next, where their sources are weak, for a reading list or acquisition list on a subject, or why a book cannot be cited. For what the library does hold, use source-survey.
+description: Find what the owner's library is missing on a topic, through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Reports four kinds of gap: works held that cannot yet be cited and why, paper books quoted from memory with no text to check against, e-books that treat the topic and have never been quoted from, and works the owner's own books cite on the topic that the library does not hold, with free open-access books that would fill the gaps. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_work, search_corpus, search_quotes) and the person asks what they are missing, what to read or get next, where their sources are weak, for a reading list or acquisition list on a subject, or why a book cannot be cited. For what the library does hold, use source-survey.
 ---
 
 # Reading gaps
@@ -67,6 +67,10 @@ book builds its argument on it. Give the entry as the citing book prints it, and
 books cite it and where. You have not read the missing work, so say nothing about what it
 argues beyond what the citing book says.
 
+For each work you report, `find_open_books` with its title's main words. A result with the same
+title and author is a free copy: give its `book` id. Most leaned-on works have none, and that
+needs no mention.
+
 ## 4. Thin places
 
 - Shelves where the topic found nothing (`list_shelves` names them), when the topic plainly
@@ -74,6 +78,11 @@ argues beyond what the citing book says.
 - Opposite or related concepts (`get_concept`) with no quotes: sides of the question nothing
   has been collected on.
 - A spread of years that stops early, or one author supplying most of the material.
+
+Then `find_open_books` with two or three of the topic's phrasings, `limit: 10`. Keep the books
+whose catalogue description treats the topic itself, not ones that touch it, and name at most
+five: free books that would fill a thin place. A result whose `library_book` is set is held;
+go back to step 1 for it.
 
 ## 5. Report
 
@@ -87,7 +96,9 @@ runs from cheapest to dearest:
 4. leaned on and not held
 5. thin places
 
-For each item, the work, the evidence, and the step that would close the gap.
+For each item, the work, the evidence, and the step that would close the gap. When a free copy
+was found, that step is getting it: give its `book` id and catalogue, and say the owner can
+request it on corpus-mcp's Open books page or by asking for it. Do not request it yourself.
 
 Keep to what the library shows. If the person asks what else they should read, you may add a
 short list from general knowledge, under a heading that says so, and without claiming any

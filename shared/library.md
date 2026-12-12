@@ -13,7 +13,7 @@ here can be done from memory.
 | Server | It answers | Tools the research skills use |
 |---|---|---|
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
-| corpus | What do the e-books say? | `search_corpus`, `read_book`, `get_book_outline`, `list_shelves`, `list_books` |
+| corpus | What do the e-books say? Which free books could fill a gap? | `search_corpus`, `read_book`, `get_book_outline`, `list_shelves`, `list_books`, `find_open_books` |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term`, `get_graph` |
 | iasp | Do a draft's marked quotes match the saved ones? | `validate_markdown` |
@@ -79,10 +79,26 @@ Some calls return far more than you can read: `list_concepts` with no filter, `s
 server, `get_book_outline` on a book with hundreds of sections. Pass a `query` or a `limit`, or
 read the saved result with a script and pull out what you need.
 
+## Free books the library lacks
+
+`find_open_books` searches two catalogues of free books: the Open Textbook Library (college textbooks, most of
+them introductory) and OAPEN (open-access academic books, most from university presses). It matches words in
+titles, subjects and descriptions, so try two or three phrasings, and pass `language` (such as `"English"`) for
+the languages the owner reads. Each result's `book` id (`oapen:58464`) is what the owner needs to get it.
+
+- `library_book` set: the library already has it. That is not a gap; it is a book your searches missed.
+- `request` set: it has already been asked for, and says where that stands.
+- `match: "most_words"` is a weaker match than `"all_words"`.
+- `catalogues` says when a catalogue could not be searched (OAPEN's is downloaded now and then); say so rather
+  than reporting that it has nothing.
+
+The description is the publisher's blurb. You have not read the book, so say what it is about only as the
+catalogue describes it, and never quote it as the author's words.
+
 ## Reading and writing
 
 Every tool in the table above only reads, except `add_quote`, which adds to the owner's quote
-store. A research skill is read-only unless its own instructions name a write. Before any
+store. Getting a free book (`request_open_book`) is the owner's decision, and no research skill makes it. A research skill is read-only unless its own instructions name a write. Before any
 write, ask once, in a question that is complete in itself (the person may see only the
 question): what would be saved, where, and that nothing has been saved yet.
 
