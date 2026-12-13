@@ -38,9 +38,10 @@
       "tools": ["search_corpus"],
       "problem": "A search_corpus result doesn't say which shelves each hit's book is on, and its count is only the number returned, with no total.",
       "workaround": "To learn whether a shelf has the topic, the skills search again with shelf set, and read a count equal to limit as \"there may be more\".",
-      "wanted": "Each hit names its book's shelves, and the result says how many passages matched in all, or at least whether the limit cut any off.",
+      "wanted": "Each hit names its book's shelves, and the result says whether the limit cut any off (has_more, with an offset to page on) or how many passages matched in all.",
       "cost": ["extra-call", "judgment"],
-      "in": ["shared/library.md"]
+      "in": ["shared/library.md"],
+      "issue": "https://github.com/jmajerus/corpus-mcp/issues/66"
     }
   ]
 }
