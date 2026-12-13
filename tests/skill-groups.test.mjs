@@ -16,8 +16,9 @@ test("skill-groups.json lists named groups, each with skills", () => {
   const names = groups.map((g) => g.name);
   for (const g of groups) {
     assert.ok(typeof g.name === "string" && g.name.trim() === g.name && g.name, `${JSON.stringify(g.name)} is not a group name`);
-    assert.ok(g.about === undefined || (typeof g.about === "string" && g.about.length > 0), `${g.name}'s about is not text`);
+    assert.ok(g.about === undefined || (typeof g.about === "string" && g.about.trim().length > 0), `${g.name}'s about is not text`);
     assert.ok(Array.isArray(g.skills) && g.skills.length > 0, `${g.name} has no skills`);
+    assert.equal(new Set(g.skills).size, g.skills.length, `${g.name} lists a skill twice`);
   }
   assert.equal(new Set(names).size, names.length, "a group name is used twice");
 });

@@ -2,23 +2,18 @@
   "groups": [
     {
       "name": "Writing",
-      "about": "The agent drafts a whole piece from the library, its quotes verified and its sources cited.",
-      "skills": ["portal-article", "book-review", "cited-article"]
+      "about": "Drafts, wires, and renders a finished piece from the library.",
+      "skills": ["portal-article", "book-review", "portal-prepare", "cited-article"]
     },
     {
       "name": "Research aids",
-      "about": "For a writer who does the writing themselves. Each hands back a report, and all but quote-harvest only read.",
-      "skills": ["source-survey", "draft-check", "quote-harvest", "concept-dossier", "counter-reading", "reading-gaps"]
+      "about": "Reports, outlines, and quote collection for a writer working in their own voice.",
+      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "piece-outline", "quote-harvest", "draft-check"]
     },
     {
-      "name": "Prose revision",
-      "about": "For a draft that already exists, the writer's own or one the skills above drafted.",
-      "skills": ["copyedit", "revision-pass"]
-    },
-    {
-      "name": "Human writer",
-      "about": "For a writer who writes the piece themselves: an outline from the library, a check of the draft's structure, and the draft wired with verified quotes and citations, its prose untouched.",
-      "skills": ["piece-outline", "structure-pass", "portal-prepare"]
+      "name": "Revising prose",
+      "about": "Critiques structure and refines sentences without touching quotations, citations, or IASP markup.",
+      "skills": ["structure-pass", "revision-pass", "copyedit"]
     }
   ]
 }
