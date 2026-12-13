@@ -26,6 +26,9 @@ agents need the files and dependencies in the environment where the agent runs.
 - The research aids (`source-survey`, `draft-check`, `quote-harvest`,
   `concept-dossier`, `counter-reading`, `reading-gaps`, `piece-outline`) use holdings, corpus,
   quote, and terminology; `draft-check` also uses iasp. They need no local tools.
+- The curation skills (`quote-audit`, `staging-triage`, `concept-audit`) use
+  holdings, corpus, quote, terminology, and (for `staging-triage`) zotero. They
+  need no local tools.
 - `structure-pass`, `copyedit`, and `revision-pass` need no MCP server. Node.js 18 or later runs their
   script (`compare-revision.mjs`), and Pandoc is recommended: without it the check is less strict; when the portal is connected `copyedit` and `revision-pass` also call iasp's
   `validate_markdown` on drafts with IASP blocks or quote markers.
@@ -75,7 +78,8 @@ table; use an absolute path for a project directory.
 skill_dir="$HOME/.claude/skills"
 mkdir -p "$skill_dir"
 for skill in portal-article book-review portal-prepare cited-article source-survey draft-check \
-  quote-harvest concept-dossier counter-reading reading-gaps piece-outline structure-pass copyedit revision-pass; do
+  quote-harvest concept-dossier counter-reading reading-gaps piece-outline quote-audit \
+  staging-triage concept-audit structure-pass copyedit revision-pass; do
   if [ -e "$skill_dir/$skill" ] || [ -L "$skill_dir/$skill" ]; then
     printf 'Already exists: %s\n' "$skill_dir/$skill"
   else

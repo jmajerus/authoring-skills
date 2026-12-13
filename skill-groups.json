@@ -1,0 +1,24 @@
+{
+  "groups": [
+    {
+      "name": "Writing",
+      "about": "Drafts, wires, and renders a finished piece from the library.",
+      "skills": ["portal-article", "book-review", "portal-prepare", "cited-article"]
+    },
+    {
+      "name": "Research aids",
+      "about": "Reports, outlines, and quote collection for a writer working in their own voice.",
+      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "piece-outline", "quote-harvest", "draft-check"]
+    },
+    {
+      "name": "Revising prose",
+      "about": "Critiques structure and refines sentences without touching quotations, citations, or IASP markup.",
+      "skills": ["structure-pass", "revision-pass", "copyedit"]
+    },
+    {
+      "name": "Curating the library",
+      "about": "Keeps the quote store, Zotero staging, and concept thesaurus in shape.",
+      "skills": ["quote-audit", "staging-triage", "concept-audit"]
+    }
+  ]
+}

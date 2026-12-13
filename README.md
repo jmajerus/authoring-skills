@@ -39,7 +39,19 @@ IASP markup.
 
 copyedit is the one to give a smaller model: its rules are mechanical where revision-pass's need judgment.
 
-[shared/library.md](shared/library.md) is what every research and writing skill here has in common: the tools, the three kinds of holding,
+## Curating the library
+
+For keeping the quote store, Zotero staging, and concept thesaurus in shape. `concept-audit` only reads;
+`quote-audit` and `staging-triage` inspect first, ask once, and never delete items, move books out of
+staging, or replace pinned citekeys.
+
+| Skill | The owner asks | It hands back |
+|---|---|---|
+| [quote-audit](quote-audit/SKILL.md) | Audit the saved quotes for this book, concept, or project | Transcribed/flagged quotes checked against e-book text, fragments to extend, page offsets, duplicates to delete, and unmatched tags; applies approved extensions and fix proposals |
+| [staging-triage](staging-triage/SKILL.md) | Triage Zotero staging, or make this shelf citable | Metadata verified against each e-book's title and copyright pages, linkage fixes, and `pin_citekey` updates after approval; leaves moving items out of staging to the owner |
+| [concept-audit](concept-audit/SKILL.md) | Review the health of this concept set or scheme | Drifted definitions, asymmetric or missing links, empty or overloaded concepts, overlaps, and recurring non-concept tags; read-only |
+
+[shared/library.md](shared/library.md) is what every research, curation, and writing skill here has in common: the tools, the three kinds of holding,
 keys, page numbers, and how much of a passage to save. Each skill folder reaches it through a `library.md` symlink.
 
 ## Smaller models
@@ -71,6 +83,10 @@ well-formed `SKILL.md` whose links resolve.
 a tool, change the list in the same commit; `node --test` checks that every tool listed is named in a skill.
 A tool the skills name without calling (one they say is the owner's to use, such as `request_open_book`) goes
 under `named_only`, by service: ops watches it for renames but doesn't need it in the skills' portal.
+
+[skill-groups.json](skill-groups.json) puts the skills in named groups, in the order the ops server's skills page and
+its `list_skills` show them. A new skill goes in a group in the same commit; `node --test` fails on a skill in no
+group, in two, or a group naming a skill with no folder.
 
 ## Installing
 
