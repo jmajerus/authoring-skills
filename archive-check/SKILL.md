@@ -18,7 +18,8 @@ Strictly read-only. You never edit the new draft, any prior piece, or the librar
 ## 1. Read the new draft and locate the archive
 
 Read the new draft, outline, or pitch (file path or pasted text) and extract:
-- every `<!-- quote <id> -->` marker and every quoted passage (block quote or attributed run-in)
+- every `<!-- quote <id> -->` (or legacy `<!-- corpus:quote <id> -->`) marker and every quoted
+  passage (block quote or attributed run-in)
 - every citation (`[@key, ...]`, footnote, or informal title/author reference)
 - the main thesis, key distinctions, and worked examples
 - the draft's `corpus-project:` slug (if present), so you do not flag the new piece against itself
@@ -40,7 +41,8 @@ Then establish what prior work is available to compare against:
 1. **Marked quotes (`<!-- quote <id> -->`):** call `get_quote` on each id and inspect its `tags`.
    Any `project:<other-slug>` tag besides the new draft's own slug means an earlier piece already
    cited that exact quote.
-2. **Unmarked quotes:** call `search_quotes` with `query` set to a four-to-six-word run in double
+2. **Legacy markers and unmarked quotes:** for a legacy `<!-- corpus:quote <id> -->` marker or an
+   unmarked quote, call `search_quotes` with `query` set to a four-to-six-word run in double
    quotes (adding `author` or `work` when named). For every hit, check its `tags` for `project:*`
    entries, and compare against any local archive files that quote the same author or work.
 3. **Shared books and citekeys:** normalize informal citations against citekeys with `find_work`
@@ -54,7 +56,13 @@ Then establish what prior work is available to compare against:
 
 - For the new draft's two or three central concepts, call `list_concepts`, `get_concept`, and
   `get_graph` (with `around` set to each matching concept's `scheme:slug` key and `depth: 1`) to
-  spot prior pieces tagged under the same concept or its `opposite`.
+  identify the concept neighbourhood (especially `opposite` and `related` concepts).
+- Then call `search_quotes` with `concept` set to each central concept's `scheme:slug` key — and
+  for the most relevant `opposite` and `related` concepts returned by `get_graph` — and inspect the
+  returned quotes' `project:*` tags. This surfaces earlier pieces that treated the same idea or
+  argued its opposite even when they reused none of the same quotations. Pull those prior pieces
+  into the comparison (reading matching local files, or listing their `project:<slug>` quotes via
+  `search_quotes` with `tag: "project:<slug>"`).
 - Compare the new draft's claims, distinctions, and examples side by side with the overlapping
   prior pieces you read in step 1. Classify each real overlap into one of three kinds:
   - **Repetition:** the new draft makes substantially the same point with the same framing or

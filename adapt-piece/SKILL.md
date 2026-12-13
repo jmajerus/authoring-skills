@@ -11,20 +11,22 @@ talk notes, a social thread, or a reading-group handout — without losing the a
 qualifiers that made the original trustworthy.
 
 Read [library.md](library.md) first: quote ids, verification standing, and verbatim quoting rules.
-This skill also uses `get_quote`, `cite_quote`, and iasp's `get_authoring_guide`,
+This skill also uses `get_quote`, `cite_quote`, `search_quotes`, and iasp's `get_authoring_guide`,
 `validate_markdown`, and `render_document`. Tool names carry a prefix that changes between
 sessions; find a tool by the end of its name.
 
 **Read-only on the library, non-destructive on the source.** You never overwrite the original
 piece, never save new quotes, and never touch Zotero. Every quotation in the adaptation comes from
-passages already verified in the source piece. If the person asks to pull in brand-new books or
-quotes, say so and hand off to [portal-article](../portal-article/SKILL.md) or
+passages already grounded in the source piece, preserving each quote's saved standing (`verified`
+from an e-book or `transcribed` from a paper book). If the person asks to pull in brand-new books
+or quotes, say so and hand off to [portal-article](../portal-article/SKILL.md) or
 [portal-prepare](../portal-prepare/SKILL.md).
 
 ## 1. Read the source piece and confirm the target form
 
-Read the entire source piece first — including its front matter, every `<!-- quote <id> -->`
-marker, every citation, its footnotes, and any `{.note .scope}` or `{.note .disclosure}` block.
+Read the entire source piece first — including its front matter, every `<!-- quote <id> -->` (or
+legacy `<!-- corpus:quote <id> -->`) marker, every citation, its footnotes, and any
+`{.note .scope}` or `{.note .disclosure}` block.
 
 Identify the target form from the person's request (ask once only if the target format or rough
 length is genuinely unclear):
@@ -44,14 +46,23 @@ length is genuinely unclear):
 
 Before drafting a single line of the adaptation:
 
-1. **Inventory carried-over quotes.** Select only the quotations the shorter form truly needs.
-   For any `<!-- quote <id> -->` quote you carry over, call `get_quote` (or `cite_quote`) if you
-   need to confirm the exact saved text, verification standing (`verified` vs. `transcribed`), or
-   locator before shortening a quote to a run.
-2. **Verbatim rule.** Every quoted word in the adaptation must match the saved quote (or the
-   source piece's quoted text when the source has no markers) character for character. You may
-   shorten a quote to an unbroken run or runs joined by "…", provided the cut does not alter the
-   author's meaning. Never paraphrase inside quotation marks, and never invent a fresh quote.
+1. **Inventory and verify carried-over quotes.** Select only the quotations the shorter form truly
+   needs, and resolve **every** carried-over quotation against `quote-mcp` before drafting (never
+   rely on the source file's copy alone in case it was edited after validation):
+   - For every `<!-- quote <id> -->` marker, call `get_quote` or `cite_quote` to confirm the exact
+     saved text, verification standing (`verified` vs. `transcribed`), and locator.
+   - For a legacy `<!-- corpus:quote <id> -->` marker (whose id is a corpus-mcp id, not a quote-mcp
+     id) or an unmarked quotation, call `search_quotes` with a four-to-six-word run from the
+     passage (plus `author` or `work` if named) to find its saved `quote-mcp` record and standing;
+     in an IASP adaptation, update a resolved legacy marker to `<!-- quote <id> -->`.
+   - If a carried-over quotation differs from its saved record or cannot be matched in `quote-mcp`,
+     flag it in the handover (or ask before carrying it over) rather than silently repeating
+     unverified wording.
+2. **Verbatim rule.** Every quoted word in the adaptation must match its saved `quote-mcp` text
+   (or the flagged source text only when the person explicitly approves an unmatched quote)
+   character for character. You may shorten a quote to an unbroken run or runs joined by "…",
+   provided the cut does not alter the author's meaning. Never paraphrase inside quotation marks,
+   and never invent a fresh quote.
 3. **List the original's qualifiers and scope limits.** Read the source's `{.note .scope}` and key
    hedges ("in these three cases", "argues against X, not Y"). Cutting a 2,500-word essay down to
    500 words makes it dangerously easy to turn a qualified argument into a sweeping slogan. Keep
@@ -60,7 +71,8 @@ Before drafting a single line of the adaptation:
 ## 3. Draft the adaptation
 
 Write the adapted piece to fit the target form cleanly — **do not** leave raw IASP fences,
-`<!-- quote <id> -->` markers, or `[@citekey]` syntax inside non-IASP outputs:
+`<!-- quote <id> -->` / `<!-- corpus:quote <id> -->` markers, or `[@citekey]` syntax inside
+non-IASP outputs:
 
 - **For an IASP target (abridged essay / short post):**
   - Call `get_authoring_guide` (`overview`, `wrappers`, `note-variants`) if needed to keep block
