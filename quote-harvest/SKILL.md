@@ -1,6 +1,6 @@
 ---
 name: quote-harvest
-description: Read one e-book from the owner's library and collect its passages worth keeping as verified quotes in the quote store, tagged with the owner's concepts, through the Authoring Portal MCP servers (holdings, corpus, quote). Proposes passages first and saves only the ones the person approves; each saved quote is checked word for word against the book. Use this whenever the session has the portal's tools (names ending in find_work, read_book, add_quote) and the person asks to pull, collect, harvest, mine, or save quotes, passages, or highlights from a book, to take reading notes on a book, or to find what a particular book says about a theme, with or without a piece in mind. For passages across many books on one topic, use source-survey; to write a piece from them, portal-article.
+description: Read one e-book or indexed paper PDF from the owner's library and collect its passages worth keeping as verified quotes in the quote store, tagged with the owner's concepts, through the Authoring Portal MCP servers (holdings, corpus, papers, quote). Proposes passages first and saves only the ones the person approves; each saved quote is checked word for word against the work. Use this whenever the session has the portal's tools (names ending in find_work, read_book, search_papers, read_paper, add_quote) and the person asks to pull, collect, harvest, mine, or save quotes, passages, or highlights from a book or paper, to take reading notes on a work, or to find what a particular book or paper says about a theme, with or without a piece in mind. For passages across many works on one topic, use source-survey; to write a piece from them, portal-article.
 ---
 
 # Quote harvest
@@ -17,12 +17,15 @@ This skill writes to the quote store, once, after one question.
 
 ## 1. The book or paper
 
-`find_work` with the title, author, or key. You need `holdings.text`:
-- For a Calibre e-book, `holdings.text.book_id` is what `get_book_outline`, `search_corpus`,
-  and `read_book` take.
-- For an indexed paper (`holdings.text.service === "papers-mcp"`), `holdings.text.paper` is what
-  `get_paper_outline`, `search_papers`, and `read_paper` take (and `zotero:<library>/<key>` or
-  its citekey is what `add_quote` takes as `work`).
+`find_work` with the title, author, or key. You need `holdings.text` (checking both
+`holdings.text` and `holdings.text.also` when a work has both a Calibre copy and an indexed
+paper):
+- For a Calibre e-book (`holdings.text.book_id`), pass `book_id` to `get_book_outline`,
+  `search_corpus`, and `read_book`.
+- For an indexed paper (the `service === "papers-mcp"` entry in `holdings.text` or
+  `holdings.text.also`), pass that entry's `paper` key to `get_paper_outline`, `search_papers`,
+  and `read_paper` (and pass `zotero:<library>/<key>` or its citekey as `work` to `add_quote`).
+  When a work has both formats, ask which copy to harvest if the person did not specify.
 
 - **No text holding.** There is nothing for you to read. If the person has the paper book and
   gives you a passage and its printed page, `add_quote` saves it as `transcribed`. Say that it
@@ -92,7 +95,8 @@ For each approved passage, `add_quote` with:
 - `file_page`: the page `read_book` or `read_paper` showed it on
 - `tags`: the concept labels, and `project:<slug>` when the harvest is for a piece
 - `comment`: one line on what the passage says or who is quoted in it
-- `request_id`: `harvest-<book id>-<file_page>-<n>`, so a retry does not save it twice
+- `request_id`: `harvest-<work key>-<file_page>-<n>` (using `book_id` for a Calibre e-book or
+  the paper key for an indexed paper), so a retry does not save it twice
 
 `verified` means the words were found in the book and saved in the book's exact wording. If
 nothing is saved, the error lists the closest passages: quote again from those. Never adjust

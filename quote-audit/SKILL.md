@@ -1,6 +1,6 @@
 ---
 name: quote-audit
-description: Audit saved quotes in the owner's quote store for one book, concept, project tag, or quote-mcp worklist queue, through the Authoring Portal MCP servers (holdings, corpus, quote), using authoring-ext beside authoring when attached. Checks transcribed or flagged quotes against e-book text, finds short fragments to extend, spots PDF page offsets and edited-volume chapter authors, flags duplicates and tag debt, and applies approved writes after one checkpoint (pin_page_labels, add_quote with extends, propose_quote_fix, update_quote, and explicitly approved delete_quote for agent-saved duplicates). Use whenever the session has the portal's tools (find_work, search_quotes, read_book, propose_quote_fix) and the person asks to audit, clean up, verify, deduplicate, or work through saved quotes. For collecting new quotes, use quote-harvest; for checking a draft, draft-check.
+description: Audit saved quotes in the owner's quote store for one book, paper, concept, project tag, or quote-mcp worklist queue, through the Authoring Portal MCP servers (holdings, corpus, papers, quote), using authoring-ext beside authoring when attached. Checks transcribed or flagged quotes against e-book text and indexed paper PDFs, finds short fragments to extend, spots PDF page offsets and edited-volume chapter authors, flags duplicates and tag debt, and applies approved writes after one checkpoint (pin_page_labels, add_quote with extends, propose_quote_fix, update_quote, and explicitly approved delete_quote for agent-saved duplicates). Use whenever the session has the portal's tools (find_work, search_quotes, read_book, read_paper, propose_quote_fix) and the person asks to audit, clean up, verify, deduplicate, or work through saved quotes. For collecting new quotes, use quote-harvest; for checking a draft, draft-check.
 ---
 
 # Quote audit
@@ -76,8 +76,9 @@ library now holds `holdings.text`.
    `anchor_missing`, or graded below A:
    - For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and two or
      three short four-to-six-word runs from the quote, then `read_book` a page either side of
-     the hit. For an indexed paper (`holdings.text.paper`), use `search_papers` with `paper`
-     and `read_paper` the same way.
+     the hit. For an indexed paper (the `service === "papers-mcp"` entry in `holdings.text` or
+     `holdings.text.also`), pass that entry's `paper` key to `search_papers` and `read_paper`
+     the same way.
    - Compare word for word and compare `locator` with `page_label` (or `section` for an EPUB).
    - Sort each result: **matches** (confirmable against the file), **differs** (show both
      versions and plan a `propose_quote_fix` with `rationale` and `evidence`), or **not

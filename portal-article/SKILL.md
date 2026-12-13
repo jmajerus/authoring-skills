@@ -1,13 +1,13 @@
 ---
 name: portal-article
-description: Write a standalone article or essay from the owner's own library through the Authoring Portal MCP servers (holdings, corpus, quote, terminology, zotero, iasp). Finds a topic the library can support, mixes passages checked against e-book text with quotes already transcribed from paper books, files uncatalogued books to Zotero staging, marks the piece up with IASP blocks, and renders it to HTML, Markdown, Ghost, PDF, and EPUB. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, add_quote, cite_quote, render_document) and the person asks for an article, essay, blog post, or demonstration piece drawn from their books, quotes, or reading notes, even if they name no topic and never say "skill". For a review of one book, use book-review. For a piece that only needs Corpus and Quote tools and local Pandoc, cited-article is enough.
+description: Write a standalone article or essay from the owner's own library through the Authoring Portal MCP servers (holdings, corpus, papers, quote, terminology, zotero, iasp). Finds a topic the library can support, mixes passages checked against e-books and indexed paper PDFs with quotes already transcribed from paper books, files uncatalogued books to Zotero staging, marks the piece up with IASP blocks, and renders it to HTML, Markdown, Ghost, PDF, and EPUB. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, read_paper, add_quote, cite_quote, render_document) and the person asks for an article, essay, blog post, or demonstration piece drawn from their books, papers, quotes, or reading notes, even if they name no topic and never say "skill". For a review of one book, use book-review. For a piece that only needs Corpus and Quote tools and local Pandoc, cited-article is enough.
 ---
 
 # Portal article
 
 You are writing an essay that a stranger could read with pleasure, built from one person's
-library. Six MCP servers hold that library. The reader of the essay should never need to know
-they exist; the person who asked should be able to trace every quoted word back to its book.
+library. Seven MCP servers hold that library. The reader of the essay should never need to know
+they exist; the person who asked should be able to trace every quoted word back to its work.
 
 Those two aims pull against each other, and the skill is mostly about keeping both. An essay
 that lists its servers is a test report. An essay whose quotes can't be traced is a liability.
@@ -34,10 +34,14 @@ The suite's ops server checks that each service still lists these tools, from th
 repository's `tools-used.json`. If you change which tools this skill calls, change that file
 too.
 
-Three kinds of holding matter, because they decide how far a quote can be trusted:
+Three kinds of holding matter (see [library.md](library.md) for full key and page details),
+because they decide how far a quote can be trusted:
 
-- **E-book with text** (Calibre). `add_quote` checks your words against the file and saves
-  them as `verified`. This is the only kind you can check yourself.
+- **Full text** (`holdings.text`): either a Calibre e-book (`holdings.text.book_id`) or a
+  Zotero paper whose PDF is indexed by `papers-mcp` (the `service === "papers-mcp"` entry in
+  `holdings.text`, or in `holdings.text.also` when both copies exist). `add_quote` checks your
+  words against the file and saves them as `verified`. These are the sources you can check
+  yourself.
 - **Paper book** with quotes the owner typed in earlier. These are `transcribed`: accurate
   as far as the owner's typing goes, with a real printed page. You cannot recheck them.
 - **Catalogue record only** (Zotero, no text, no quotes). Citable, not quotable.

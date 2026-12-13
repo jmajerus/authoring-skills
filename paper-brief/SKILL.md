@@ -22,11 +22,12 @@ full edition or linkage details). If the person gives only a partial title, venu
 `search_papers` (with `author`, `venue`, `year_from`/`year_to`, or `item_type`) finds the
 indexed paper directly.
 
-Check `holdings.text`:
+Check `holdings.text` (and `holdings.text.also`, where `holdings-mcp` puts the paper entry when
+a work also has a Calibre e-book):
 
-- **Indexed paper (`holdings.text.service === "papers-mcp"`, or `holdings.text.also` when a
-  Calibre copy also exists).** Pass `holdings.text.paper` as `paper` to `get_paper_outline`.
-  Read three things before quoting any page number:
+- **Indexed paper** (an entry in `holdings.text` or `holdings.text.also` with
+  `service === "papers-mcp"`). Take that entry's `paper` key and pass it as `paper` to
+  `get_paper_outline`. Read three things before quoting any page number:
   1. `pdfs` — which PDF attachments exist, whether any could not be read, and which
      `attachment` key to pass when there are several.
   2. `page_labels` — where `page_label` comes from, any numbering inferred from folios with its
