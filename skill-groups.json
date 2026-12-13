@@ -14,6 +14,11 @@
       "name": "Revising prose",
       "about": "Refines an existing draft without touching quotations, citations, or IASP markup.",
       "skills": ["revision-pass", "copyedit"]
+    },
+    {
+      "name": "Curating the library",
+      "about": "Keeps the quote store, Zotero staging, and concept thesaurus in shape.",
+      "skills": ["quote-audit", "staging-triage", "concept-audit"]
     }
   ]
 }
