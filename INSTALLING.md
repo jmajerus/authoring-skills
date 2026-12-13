@@ -21,14 +21,16 @@ agents need the files and dependencies in the environment where the agent runs.
   `portal-article`, `book-review`, and `draft-check`, so install them beside it.
   Node.js 18 or later runs its prose-preservation check script, and Pandoc is
   recommended: without it the check is less strict.
+- `adapt-piece` uses quote and iasp (and hands off to `portal-article` or
+  `portal-prepare` when new library material is needed). It needs no local tools.
 - `cited-article` uses corpus and quote, and its default Zotero filing workflow
   also uses zotero. Node.js runs its draft checker; Pandoc with citeproc is
   needed for automated checking and formatted output. See the skill for its
   fallback when Pandoc is unavailable.
 - The research aids (`source-survey`, `book-brief`, `author-dossier`, `draft-check`,
-  `quote-harvest`, `concept-dossier`, `counter-reading`, `reading-gaps`, `reading-path`,
-  `piece-outline`) use holdings, corpus, quote, and terminology; `draft-check` also
-  uses iasp. They need no local tools.
+  `archive-check`, `quote-harvest`, `concept-dossier`, `counter-reading`, `reading-gaps`,
+  `reading-path`, `piece-outline`) use holdings, corpus, quote, and terminology;
+  `draft-check` also uses iasp. They need no local tools.
 - The curation skills (`quote-audit`, `staging-triage`, `concept-audit`) use
   holdings, corpus, quote, terminology, and (for `staging-triage`) zotero. They
   need no local tools.
@@ -80,8 +82,8 @@ table; use an absolute path for a project directory.
 ```bash
 skill_dir="$HOME/.claude/skills"
 mkdir -p "$skill_dir"
-for skill in portal-article book-review review-essay portal-prepare cited-article \
-  source-survey book-brief author-dossier draft-check quote-harvest concept-dossier \
+for skill in portal-article book-review review-essay portal-prepare adapt-piece cited-article \
+  source-survey book-brief author-dossier draft-check archive-check quote-harvest concept-dossier \
   counter-reading reading-gaps reading-path piece-outline quote-audit \
   staging-triage concept-audit structure-pass copyedit revision-pass; do
   if [ -e "$skill_dir/$skill" ] || [ -L "$skill_dir/$skill" ]; then
