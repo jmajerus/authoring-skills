@@ -1,0 +1,46 @@
+{
+  "workarounds": [
+    {
+      "id": "search-quotes-by-quote-key",
+      "service": "quote-mcp",
+      "tools": ["search_quotes"],
+      "problem": "search_quotes resolves only quote:<id> and zotero: keys as work, so the key holdings gives in holdings.quotes.work (such as calibre:<uuid>, or a book id like main:412) finds no quotes.",
+      "workaround": "When holdings says a work has quotes and search_quotes returns none, retry with the quote:<id> from holdings' keys.quote.",
+      "wanted": "search_quotes finds a work's quotes by any key holdings gives for it: zotero:…, calibre:<uuid>, a book id, a citekey, or quote:<id>.",
+      "cost": ["extra-call", "silent-miss"],
+      "in": ["shared/library.md", "book-brief/SKILL.md", "paper-brief/SKILL.md", "quote-audit/SKILL.md", "quote-harvest/SKILL.md"],
+      "issue": "https://github.com/jmajerus/quote-mcp/issues/46"
+    },
+    {
+      "id": "quote-result-work-id",
+      "service": "quote-mcp",
+      "tools": ["search_quotes", "get_quote"],
+      "problem": "A quote result carries two bare integer ids, the quote's at the top and the work's at work.id (also in search_quotes' works list), and agents report the work's as the quote's.",
+      "workaround": "The skills warn that the quote's id is the id at the top of the result, and that work.id is a different number that must never be reported as the quote's.",
+      "wanted": "The work's number named so it can't be mistaken, such as work.work_id or a work.key like quote:811, with no bare work.id.",
+      "cost": ["judgment", "silent-miss"],
+      "in": ["shared/library.md"],
+      "issue": "https://github.com/jmajerus/quote-mcp/issues/47"
+    },
+    {
+      "id": "zotero-search-loose-match-note",
+      "service": "zotero-mcp",
+      "tools": ["zotero_search_items"],
+      "problem": "When zotero_search_items finds nothing, it falls back to looser matches and says so only in a prose note at the top of the result, so unrelated items look like hits.",
+      "workaround": "The skills tell the agent to read the loose-match fallback note before using any item, and to treat unrelated titles under \"returned no results\" as no match.",
+      "wanted": "A structured flag on each item that matched loosely, or a strict mode that returns no items when nothing matches.",
+      "cost": ["context", "judgment", "silent-miss"],
+      "in": ["portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"]
+    },
+    {
+      "id": "search-corpus-shelf-and-total",
+      "service": "corpus-mcp",
+      "tools": ["search_corpus"],
+      "problem": "A search_corpus result doesn't say which shelves each hit's book is on, and its count is only the number returned, with no total.",
+      "workaround": "To learn whether a shelf has the topic, the skills search again with shelf set, and read a count equal to limit as \"there may be more\".",
+      "wanted": "Each hit names its book's shelves, and the result says how many passages matched in all, or at least whether the limit cut any off.",
+      "cost": ["extra-call", "judgment"],
+      "in": ["shared/library.md"]
+    }
+  ]
+}
