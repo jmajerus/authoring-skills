@@ -49,8 +49,11 @@ Choose the source from the request:
   `zotero_search_items` for `"corpus-mcp:needs-review"` (or `"corpus-mcp"`, or specific titles
   and authors the owner names). Read any loose-match fallback note at the top of the result so
   unrelated items are not included. For each item, call `zotero_get_item_metadata`
-  (`format: "json"`), and call `find_work` with its title/author or `Calibre UUID` to pair it
-  with `holdings.text` (`book_id`) and `cannot_cite`.
+  (`format: "json"`). To pair it with `holdings.text` (`book_id`) and `cannot_cite`, call
+  `find_work` with `key` set to `calibre:<uuid>` (normalising any `Calibre UUID: <uuid>` line
+  in `extra` to the `calibre:` prefix documented in [library.md](library.md#keys)) or
+  `zotero:<library>/<item>`, falling back to a title/author `query` only if neither key
+  matches.
 - **Shelf or topic readiness** (when asked to make a shelf, topic, or `reading-gaps` list
   citable): use `list_shelves` and `list_books` (with `shelf`), or `search_corpus` for a topic,
   then `find_work` on the works to gather those with `cannot_cite` (`not_in_zotero`,
@@ -78,12 +81,17 @@ For every book in the batch that has `holdings.text`:
 3. Check **Corpus ↔ Zotero linkage**:
    - Confirm whether `extra` holds `Calibre UUID: <uuid>` (from `cite_passage`'s BibTeX `note`
      when missing) and `Citation Key: <key>` (or `citationKey`).
+   - When an existing Zotero item has no citekey (`no_citekey`) and the work has
+     `holdings.text`, call `cite_passage` (with `book_id` and `file_page: 1`) to obtain its
+     deterministic `proposed_citekey` (and `Calibre UUID:` from the BibTeX `note` if also
+     missing). Never invent a citekey by hand.
    - Note whether `pin_citekey` is needed to bring `zotero_state` to `matched`.
    - For `ambiguous_edition`, call `get_work` to list every candidate Zotero record side by
      side. Never guess which edition the owner means.
 
 For a work without `holdings.text`, check `zotero_get_item_metadata` and `get_work` only, and
-mark front-matter verification as unavailable.
+mark front-matter verification as unavailable (if it is also `no_citekey`, put it under **Needs
+human decision** so the owner supplies the citekey).
 
 ## 3. Classify each book
 
@@ -93,12 +101,15 @@ Sort the batch into four clear groups:
   place, and citekey is `matched` (or only needs `pin_citekey`). The owner can move it out of
   staging as-is.
 - **Fixable metadata or linkage** — concrete field diffs proven from the title/copyright page,
-  missing `Calibre UUID:`, or missing citekey (`zotero_update_item` + `pin_citekey`).
+  missing `Calibre UUID:`, or `no_citekey` on a book with text (`cite_passage`'s
+  `proposed_citekey` → `zotero_update_item` with `fields: {citation_key: …}` → `pin_citekey`).
 - **Uncatalogued (`not_in_zotero`)** — check first with `zotero_search_items` (in case Corpus's
   30-minute mirror is stale), then plan `cite_passage` → `zotero_add_item` into `staging` →
-  `zotero_update_item` (if title-page corrections or `Calibre UUID:` are needed) → `pin_citekey`.
-- **Needs human decision** — `ambiguous_edition` (candidates listed), missing/unreadable
-  copyright page, or a citekey conflict with an existing pin.
+  `zotero_update_item` (if title-page corrections, `citation_key`, or `Calibre UUID:` are
+  needed) → `pin_citekey`.
+- **Needs human decision** — `ambiguous_edition` (candidates listed), `no_citekey` with no
+  `holdings.text`, missing/unreadable copyright page, or a citekey conflict with an existing
+  pin.
 
 ## 4. One checkpoint
 
@@ -108,13 +119,15 @@ Otherwise ask once, in a message complete in itself:
 
 1. **Batch summary**: total books inspected, and counts in each of the four groups.
 2. **Proposed Zotero updates** (`zotero_update_item`): numbered by book, showing each field
-   change (`current → from title/copyright page, file_page N`), any `Calibre UUID:` line to
+   change (`current → from title/copyright page, file_page N`), any `proposed_citekey` from
+   `cite_passage` to set via `fields: {citation_key: …}` and pin, any `Calibre UUID:` line to
    append to `extra`, and whether to clear the `"corpus-mcp:needs-review"` tag once every
    finding on that book is fixed.
-3. **Proposed new filings** (`zotero_add_item` into `staging` + `pin_citekey`): book, citekey,
-   and any title-page metadata corrections.
+3. **Proposed new filings** (`zotero_add_item` into `staging` + `pin_citekey`): book,
+   `proposed_citekey`, and any title-page metadata corrections.
 4. **Items needing human action**: books ready to move out of staging (reminding that you will
-   not move them) and any `ambiguous_edition` / unreadable front matter.
+   not move them) and any `ambiguous_edition`, textless `no_citekey`, or unreadable front
+   matter.
 5. **How to answer** ("all", "all except 3", "pin only", "keep needs-review tags", "report
    only") and **that nothing has been changed yet**.
 
@@ -123,15 +136,18 @@ Otherwise ask once, in a message complete in itself:
 - Before or on the first write failure, call `zotero_write_capabilities`; if Zotero is
   read-only, report what it says and hand over the exact manual edits instead.
 - For each approved **update**: call `zotero_update_item`, keeping every existing line of
-  `extra` when adding `Calibre UUID:` or `Citation Key:`. Clear `"corpus-mcp:needs-review"`
-  only when approved and no unresolved issues remain on that item.
+  `extra` when adding `Calibre UUID:`, and setting `fields: {citation_key: <proposed_citekey>}`
+  for any `no_citekey` item whose `proposed_citekey` came from `cite_passage`. Clear
+  `"corpus-mcp:needs-review"` only when approved and no unresolved issues remain on that item.
 - For each approved **new filing**: call `cite_passage`, `zotero_add_item` into `staging` with
   `tags: ["corpus-mcp"]` (adding `"corpus-mcp:needs-review"` if any field could not be
   verified from the book), and read back with `zotero_get_item_metadata` (`format: "json"`) to
-  confirm `extra` carries both `Citation Key:` and `Calibre UUID:`.
-- For each updated or filed book without a matched pin: call `pin_citekey` and verify
-  `zotero_state` is `matched`. If `zotero_note` reports a remaining mismatch, fix it or report
-  it plainly.
+  confirm `extra` carries both `Citation Key:` and `Calibre UUID:` (setting `citation_key` from
+  `proposed_citekey` or appending `Calibre UUID:` via `zotero_update_item` if either was
+  dropped).
+- For each updated or filed book without a matched pin: call `pin_citekey` with the item's key
+  (or `proposed_citekey` once set on the item) and verify `zotero_state` is `matched`. If
+  `zotero_note` reports a remaining mismatch, fix it or report it plainly.
 
 ## 6. Hand over
 
