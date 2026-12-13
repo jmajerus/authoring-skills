@@ -2,13 +2,13 @@
   "groups": [
     {
       "name": "Writing",
-      "about": "Drafts, wires, and renders a finished piece from the library.",
-      "skills": ["portal-article", "book-review", "review-essay", "portal-prepare", "cited-article"]
+      "about": "Drafts, wires, adapts, and renders a finished piece from the library.",
+      "skills": ["portal-article", "book-review", "review-essay", "portal-prepare", "adapt-piece", "cited-article"]
     },
     {
       "name": "Research aids",
       "about": "Reports, outlines, and quote collection for a writer working in their own voice.",
-      "skills": ["source-survey", "book-brief", "author-dossier", "concept-dossier", "counter-reading", "reading-gaps", "reading-path", "piece-outline", "quote-harvest", "draft-check"]
+      "skills": ["source-survey", "book-brief", "author-dossier", "concept-dossier", "counter-reading", "reading-gaps", "reading-path", "piece-outline", "quote-harvest", "draft-check", "archive-check"]
     },
     {
       "name": "Revising prose",
