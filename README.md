@@ -20,7 +20,7 @@ Explores your shelves before or while you write. All but `quote-harvest` are str
 
 ## Writing your own draft
 
-Supports a piece you write yourself: outlining from the library, checking quotes and prior pieces, and wiring the finished draft for the portal without altering your prose.
+Supports a piece you write yourself: outlining from the library, checking quotes and prior pieces, wiring the finished draft for the portal without altering your prose, and saving finished essays to Ghost.
 
 | Skill | The writer asks | It hands back |
 |---|---|---|
@@ -28,6 +28,7 @@ Supports a piece you write yourself: outlining from the library, checking quotes
 | [draft-check](draft-check/SKILL.md) | Are the quotes and citations in my draft right? | Each quotation compared with the saved quote or the e-book, and each citation's work and page |
 | [archive-check](archive-check/SKILL.md) | Have I already used this quote, made this point, or contradicted an earlier piece? | Reused quotations across project tags, repeated claims or examples, shifts from earlier pieces, and callback opportunities; read-only |
 | [portal-prepare](portal-prepare/SKILL.md) | Wire my finished draft for the portal without editing my prose | Verified quotes, quote markers, citekeys, Zotero staging, IASP markup, and iasp-mcp renders checked against the original prose |
+| [ghost-publish](ghost-publish/SKILL.md) | Save this finished essay to Ghost as a draft, check its post, or re-render it | AI disclosure checked/updated (`ai_disclosure`), validated IASP saved as a Ghost draft (`publish_to_ghost`), post status (`get_ghost_post`), or dry-run then applied `rerender_ghost_post` (requires `authoring-ext`) |
 
 ## Revising prose
 
@@ -58,16 +59,19 @@ The agent drafts or adapts a finished piece from the library, with verified quot
 
 ## Curating the library
 
-For keeping the quote store, Zotero staging, and concept thesaurus in shape. All three work best with the
-`authoring-ext` portal connected beside `authoring` (and fall back cleanly to the base portal when it isn't).
-`concept-audit` is read-only by default (with opt-in `propose_term` behind a checkpoint); `quote-audit` and
-`staging-triage` inspect first, ask once, and never delete Zotero items, replace pinned citekeys, or delete
-quotes / promote staged books without explicit approval.
+For keeping the quote store, Zotero staging, paper intake, Calibre book tags, and concept thesaurus in shape.
+`quote-audit`, `staging-triage`, and `concept-audit` work best with `authoring-ext` connected beside `authoring`
+(and fall back cleanly to the base portal when it isn't); `paper-intake` and `corpus-tagging` require
+`authoring-ext`. `concept-audit` is read-only by default (with opt-in `propose_term` behind a checkpoint);
+every writing skill inspects first, asks once, and never deletes Zotero items, replaces pinned citekeys, or
+deletes quotes / promotes staged books without explicit approval.
 
 | Skill | The owner asks | It hands back |
 |---|---|---|
 | [quote-audit](quote-audit/SKILL.md) | Audit the saved quotes for this book, concept, project, or worklist queue | Transcribed/flagged quotes checked against e-book text, fragments to extend, PDF page offsets (`pin_page_labels`), duplicates (`delete_quote` for approved agent-saved copies), and tag debt (`update_quote`); applies approved writes behind one checkpoint |
 | [staging-triage](staging-triage/SKILL.md) | Triage Zotero staging, or make this shelf citable | Exact `Corpus MCP/Staging` enumeration (`zotero_search_collections` + `zotero_get_collection_items`), metadata verified against each e-book's title and copyright pages, linkage fixes, `pin_citekey` updates, and opt-in promotion out of staging (`zotero_set_item_collections`) after approval |
+| [paper-intake](paper-intake/SKILL.md) | Add a paper, check paper intake/uploads, or move papers from Calibre | Resolved DOIs/arXiv/PMIDs, open-access PDF lookups, `upload-paper` and Calibre paper batches prepared by `papers-mcp`, approved Zotero filings executed in order, and `papers-mcp` refreshed (requires `authoring-ext`) |
+| [corpus-tagging](corpus-tagging/SKILL.md) | Tag untagged e-books or narrow broad Calibre subject tags | Books from `tagging_worklist` or `vocabulary_report` verified against outlines/opening pages, 1–3 specific tags from `get_tag_vocabulary`, and approved `propose_tags` (plus reference-backed `add_provisional_term`) queued for `/review` (requires `authoring-ext`) |
 | [concept-audit](concept-audit/SKILL.md) | Review the health of this concept set or scheme | Drifted definitions, asymmetric or missing links, empty or overloaded concepts, overlaps, retired terms (`validate_term`), unresolved quote tags (`worklist`), and Calibre tag alignment (`vocabulary_report`); read-only by default, with opt-in `propose_term` |
 
 [shared/library.md](shared/library.md) is what every research, curation, and writing skill here has in common: the tools, the three kinds of holding,
