@@ -14,6 +14,11 @@
       "name": "Prose revision",
       "about": "For a draft that already exists, the writer's own or one the skills above drafted.",
       "skills": ["copyedit", "revision-pass"]
+    },
+    {
+      "name": "Human writer",
+      "about": "For a writer who writes the piece themselves: an outline from the library, a check of the draft's structure, and the draft wired with verified quotes and citations, its prose untouched.",
+      "skills": ["piece-outline", "structure-pass", "portal-prepare"]
     }
   ]
 }
