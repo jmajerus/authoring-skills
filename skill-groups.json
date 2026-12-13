@@ -2,18 +2,18 @@
   "groups": [
     {
       "name": "Writing",
-      "about": "The agent drafts a whole piece from the library, its quotes verified and its sources cited.",
+      "about": "Drafts and renders a finished piece from the library.",
       "skills": ["portal-article", "book-review", "cited-article"]
     },
     {
       "name": "Research aids",
-      "about": "For a writer who does the writing themselves. Each hands back a report, and all but quote-harvest only read.",
-      "skills": ["source-survey", "draft-check", "quote-harvest", "concept-dossier", "counter-reading", "reading-gaps"]
+      "about": "Read-only reports and quote collection for a writer working in their own voice.",
+      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "quote-harvest", "draft-check"]
     },
     {
-      "name": "Prose revision",
-      "about": "For a draft that already exists, the writer's own or one the skills above drafted.",
-      "skills": ["copyedit", "revision-pass"]
+      "name": "Revising prose",
+      "about": "Refines an existing draft without touching quotations, citations, or IASP markup.",
+      "skills": ["revision-pass", "copyedit"]
     }
   ]
 }
