@@ -15,6 +15,8 @@ agents need the files and dependencies in the environment where the agent runs.
   iasp MCP servers, all available through the single portal connection below.
 - `book-review` uses the same six servers as `portal-article` and follows several
   of its steps, so install `portal-article` beside it.
+- `review-essay` uses the same six servers and follows steps from `portal-article`
+  and `book-review`, so install both beside it.
 - `portal-prepare` uses the same six servers as `portal-article` and refers to
   `portal-article`, `book-review`, and `draft-check`, so install them beside it.
   Node.js 18 or later runs its prose-preservation check script, and Pandoc is
@@ -23,9 +25,10 @@ agents need the files and dependencies in the environment where the agent runs.
   also uses zotero. Node.js runs its draft checker; Pandoc with citeproc is
   needed for automated checking and formatted output. See the skill for its
   fallback when Pandoc is unavailable.
-- The research aids (`source-survey`, `draft-check`, `quote-harvest`,
-  `concept-dossier`, `counter-reading`, `reading-gaps`, `piece-outline`) use holdings, corpus,
-  quote, and terminology; `draft-check` also uses iasp. They need no local tools.
+- The research aids (`source-survey`, `book-brief`, `author-dossier`, `draft-check`,
+  `quote-harvest`, `concept-dossier`, `counter-reading`, `reading-gaps`, `reading-path`,
+  `piece-outline`) use holdings, corpus, quote, and terminology; `draft-check` also
+  uses iasp. They need no local tools.
 - The curation skills (`quote-audit`, `staging-triage`, `concept-audit`) use
   holdings, corpus, quote, terminology, and (for `staging-triage`) zotero. They
   need no local tools.
@@ -77,8 +80,9 @@ table; use an absolute path for a project directory.
 ```bash
 skill_dir="$HOME/.claude/skills"
 mkdir -p "$skill_dir"
-for skill in portal-article book-review portal-prepare cited-article source-survey draft-check \
-  quote-harvest concept-dossier counter-reading reading-gaps piece-outline quote-audit \
+for skill in portal-article book-review review-essay portal-prepare cited-article \
+  source-survey book-brief author-dossier draft-check quote-harvest concept-dossier \
+  counter-reading reading-gaps reading-path piece-outline quote-audit \
   staging-triage concept-audit structure-pass copyedit revision-pass; do
   if [ -e "$skill_dir/$skill" ] || [ -L "$skill_dir/$skill" ]; then
     printf 'Already exists: %s\n' "$skill_dir/$skill"
