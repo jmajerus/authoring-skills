@@ -11,29 +11,32 @@ agents need the files and dependencies in the environment where the agent runs.
 ## Prerequisites
 
 - Keep a checkout of this repository on the machine where the agent runs.
-- `portal-article` uses the holdings, corpus, quote, terminology, zotero, and
+- `portal-article` uses the holdings, corpus, papers, quote, terminology, zotero, and
   iasp MCP servers, all available through the single portal connection below.
-- `book-review` uses the same six servers as `portal-article` and follows several
+- `book-review` uses the same servers as `portal-article` and follows several
   of its steps, so install `portal-article` beside it.
-- `review-essay` uses the same six servers and follows steps from `portal-article`
+- `review-essay` uses the same servers and follows steps from `portal-article`
   and `book-review`, so install both beside it.
-- `portal-prepare` uses the same six servers as `portal-article` and refers to
+- `portal-prepare` uses the same servers as `portal-article` and refers to
   `portal-article`, `book-review`, and `draft-check`, so install them beside it.
   Node.js 18 or later runs its prose-preservation check script, and Pandoc is
   recommended: without it the check is less strict.
+- `ghost-publish` uses iasp (requiring `authoring-ext` beside `authoring`). It
+  needs no local tools.
 - `adapt-piece` uses quote and iasp (and hands off to `portal-article` or
   `portal-prepare` when new library material is needed). It needs no local tools.
 - `cited-article` uses corpus and quote, and its default Zotero filing workflow
   also uses zotero. Node.js runs its draft checker; Pandoc with citeproc is
   needed for automated checking and formatted output. See the skill for its
   fallback when Pandoc is unavailable.
-- The research aids (`source-survey`, `book-brief`, `author-dossier`, `draft-check`,
-  `archive-check`, `quote-harvest`, `concept-dossier`, `counter-reading`, `reading-gaps`,
-  `reading-path`, `piece-outline`) use holdings, corpus, quote, and terminology;
-  `draft-check` also uses iasp. They need no local tools.
-- The curation skills (`quote-audit`, `staging-triage`, `concept-audit`) use
-  holdings, corpus, quote, terminology, and (for `staging-triage`) zotero. They
-  need no local tools.
+- The research aids (`source-survey`, `book-brief`, `paper-brief`, `author-dossier`,
+  `draft-check`, `archive-check`, `quote-harvest`, `concept-dossier`, `counter-reading`,
+  `reading-gaps`, `reading-path`, `piece-outline`) use holdings, corpus, papers, quote,
+  and terminology; `draft-check` also uses iasp. They need no local tools.
+- The curation skills (`quote-audit`, `staging-triage`, `paper-intake`, `corpus-tagging`,
+  `concept-audit`) use holdings, corpus, papers, quote, terminology, and zotero (with
+  `authoring-ext` optional for `quote-audit`, `staging-triage`, and `concept-audit`, and
+  required for `paper-intake` and `corpus-tagging`). They need no local tools.
 - `structure-pass`, `copyedit`, and `revision-pass` need no MCP server. Node.js 18 or later runs their
   script (`compare-revision.mjs`), and Pandoc is recommended: without it the check is less strict; when the portal is connected `copyedit` and `revision-pass` also call iasp's
   `validate_markdown` on drafts with IASP blocks or quote markers.
@@ -50,7 +53,9 @@ For your own deployment, you can follow the portal model subject to the
 applicable project licenses and configure it for your own servers and data.
 In your host's MCP settings, add a remote server connection using the URL of
 your deployment, or a portal you have explicit authorization to use. A portal
-configured like the author's exposes all six servers through one connection.
+configured like the author's exposes all seven servers through one connection
+(with a second `authoring-ext` portal added beside it for extended curation and
+Ghost publishing tools).
 Complete any authentication required by that deployment. Each host or extension
 has its own MCP configuration, so add the connection to each one you intend to
 use. Installing the skills below is a separate step.
@@ -82,10 +87,10 @@ table; use an absolute path for a project directory.
 ```bash
 skill_dir="$HOME/.claude/skills"
 mkdir -p "$skill_dir"
-for skill in portal-article book-review review-essay portal-prepare adapt-piece cited-article \
-  source-survey book-brief author-dossier draft-check archive-check quote-harvest concept-dossier \
+for skill in portal-article book-review review-essay portal-prepare ghost-publish adapt-piece cited-article \
+  source-survey book-brief paper-brief author-dossier draft-check archive-check quote-harvest concept-dossier \
   counter-reading reading-gaps reading-path piece-outline quote-audit \
-  staging-triage concept-audit structure-pass copyedit revision-pass; do
+  staging-triage paper-intake corpus-tagging concept-audit structure-pass copyedit revision-pass; do
   if [ -e "$skill_dir/$skill" ] || [ -L "$skill_dir/$skill" ]; then
     printf 'Already exists: %s\n' "$skill_dir/$skill"
   else
