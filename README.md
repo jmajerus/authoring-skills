@@ -7,6 +7,7 @@ The skills an agent follows to write from the library through the Authoring MCP 
 |---|---|
 | [portal-article](portal-article/SKILL.md) | A standalone essay through all six servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
 | [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
+| [portal-prepare](portal-prepare/SKILL.md) | A draft the writer wrote themselves, wired with verified quotes, citekeys, Zotero staging, IASP markup, and iasp-mcp renders without altering their prose |
 | [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
 
 ## Research aids
@@ -21,15 +22,18 @@ For a writer who does the writing themselves. Each hands back a report, and all 
 | [concept-dossier](concept-dossier/SKILL.md) | Trace this idea through my books | The concept's neighbours and opposites, what the authors say it is, and where they differ |
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
 | [reading-gaps](reading-gaps/SKILL.md) | What am I missing on this topic? | Works held but not citable, never quoted, or without text, and works the owner's books cite that are not held |
+| [piece-outline](piece-outline/SKILL.md) | Outline a piece I'll write myself from my books | A section-by-section claim-and-evidence arc with placed passages, an opposing beat, and what the writer still needs to supply; no drafted prose |
 
 ## Revising prose
 
-For a draft that already exists, the writer's own or one the skills above drafted. Both propose every edit,
-apply only the ones the writer approves to a copy, and never touch quotations, citations, numbers, headings, or
-IASP markup. Neither needs the library.
+For a draft that already exists, the writer's own or one the skills above drafted. None needs the library.
+`structure-pass` only reads and critiques the macro shape; `copyedit` and `revision-pass` propose every sentence
+edit, apply only the ones the writer approves to a copy, and never touch quotations, citations, numbers, headings, or
+IASP markup.
 
 | Skill | The writer asks | It hands back |
 |---|---|---|
+| [structure-pass](structure-pass/SKILL.md) | Does this draft's structure hold? | A reverse outline from the prose itself, thesis arrival, section balance, repetition, missing beats, and concrete move/split options |
 | [copyedit](copyedit/SKILL.md) | Proofread this, or tighten it | Grammar, spelling, and filler fixed; anything that would touch meaning listed as a note, not edited |
 | [revision-pass](revision-pass/SKILL.md) | Revise this, or tell me what's weak | Questions about the argument and claims first, then clarity, euphemism, concision, and fluency edits one kind at a time, rated by severity, with an effort setting and a section-by-section mode for long drafts; a log and, if wanted, an AI-disclosure statement |
 
@@ -58,16 +62,20 @@ keys, page numbers, and how much of a passage to save. Each skill folder reaches
 ## Checks
 
 [scripts/check-draft.mjs](scripts/check-draft.mjs) checks a cited-article draft, through a symlink in that
-skill's folder. [scripts/compare-revision.mjs](scripts/compare-revision.mjs), linked from copyedit and revision-pass, compares a
+skill's folder. [scripts/compare-revision.mjs](scripts/compare-revision.mjs), linked from copyedit, revision-pass, and structure-pass
+(which uses its `--paragraphs` map), compares a
 revised draft with its original: it fails when anything locked changed or a paragraph moved, and lists the names, negations, hedges,
-quantifiers, and connectives that were added or removed. It reads both drafts with Pandoc, using
+quantifiers, and connectives that were added or removed. [scripts/compare-prepared.mjs](scripts/compare-prepared.mjs), linked from
+portal-prepare, checks the reverse: when wiring a human-written draft for the portal, it fails if the writer's prose, quotations,
+headings, links, code, original footnotes, existing citations, comments, `.draft` notes, or existing front matter changed, and audits
+every added IASP block and replaced informal citation. Both comparison scripts read drafts with Pandoc, using
 iasp-mcp's reader options; where Pandoc isn't installed, a simpler and less strict scanner stands in,
 and the report says so. portal-article needs no script: iasp-mcp compares every marked quote with the quote store and builds
 the bibliography when it validates and renders.
 
 [examples/](examples/) holds finished pieces by skill, each with its quotes' saved text: one from cited-article,
 and two portal-article essays with their iasp-mcp renders. `node --test` runs the checker over each example and over excerpts of a saved passage, runs compare-revision over
-the fixtures in [tests/fixtures/revision](tests/fixtures/revision) with each parser, and checks that every skill folder has a
+the fixtures in [tests/fixtures/revision](tests/fixtures/revision) and compare-prepared over [tests/fixtures/prepare](tests/fixtures/prepare) with each parser, and checks that every skill folder has a
 well-formed `SKILL.md` whose links resolve.
 
 [tools-used.json](tools-used.json) lists the MCP tools the skills call, by service. The suite's ops server

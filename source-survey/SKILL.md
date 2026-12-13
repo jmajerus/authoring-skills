@@ -84,8 +84,9 @@ notes (a `research/` or `notes/` folder), and then say where.
    topic, each with its `book` id and catalogue. They are candidates for the owner to get, not
    sources: nothing in them can be read or cited until they are added.
 6. **Next**: one line each for the steps that fit, such as collecting quotes from one book
-   (quote-harvest), following the concept through the library (concept-dossier), or writing
-   the piece (portal-article).
+   (quote-harvest), following the concept through the library (concept-dossier), outlining a
+   piece to write yourself (piece-outline), or having the agent write the piece
+   (portal-article).
 
 Report counts as you found them. "Fifteen quotes are tagged blame, from twelve works" is a
 finding; "extensive coverage" is not.

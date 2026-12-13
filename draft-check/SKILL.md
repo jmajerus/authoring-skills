@@ -122,6 +122,7 @@ Write it for someone who has never heard of the tools: "On line 9 the draft says
 quickest way to ruin your career'; the saved quote from Lerner, p. 107, says 'the easiest
 way'. That quote was typed from the print edition, so the book settles it."
 
-Close with what you can do next, if they want it: apply the corrections to the draft, or save
-the quotations that matched an e-book as verified quotes and add their markers so the draft
-can be checked mechanically from now on. Both change something, so wait to be asked.
+Close with what you can do next, if they want it: apply the corrections to the draft, or run
+[portal-prepare](../portal-prepare/SKILL.md) to save the quotations that matched an e-book as
+verified quotes, add their markers, citekeys, and IASP markup, file uncatalogued books, and
+render the piece. Both change something, so wait to be asked.

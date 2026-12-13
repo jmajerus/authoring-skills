@@ -15,18 +15,22 @@ agents need the files and dependencies in the environment where the agent runs.
   iasp MCP servers, all available through the single portal connection below.
 - `book-review` uses the same six servers as `portal-article` and follows several
   of its steps, so install `portal-article` beside it.
+- `portal-prepare` uses the same six servers as `portal-article` and refers to
+  `portal-article`, `book-review`, and `draft-check`, so install them beside it.
+  Node.js 18 or later runs its prose-preservation check script, and Pandoc is
+  recommended: without it the check is less strict.
 - `cited-article` uses corpus and quote, and its default Zotero filing workflow
   also uses zotero. Node.js runs its draft checker; Pandoc with citeproc is
   needed for automated checking and formatted output. See the skill for its
   fallback when Pandoc is unavailable.
 - The research aids (`source-survey`, `draft-check`, `quote-harvest`,
-  `concept-dossier`, `counter-reading`, `reading-gaps`) use holdings, corpus,
+  `concept-dossier`, `counter-reading`, `reading-gaps`, `piece-outline`) use holdings, corpus,
   quote, and terminology; `draft-check` also uses iasp. They need no local tools.
 - The curation skills (`quote-audit`, `staging-triage`, `concept-audit`) use
   holdings, corpus, quote, terminology, and (for `staging-triage`) zotero. They
   need no local tools.
-- `copyedit` and `revision-pass` need no MCP server. Node.js 18 or later runs their
-  check script, and Pandoc is recommended: without it the check is less strict; when the portal is connected they also call iasp's
+- `structure-pass`, `copyedit`, and `revision-pass` need no MCP server. Node.js 18 or later runs their
+  script (`compare-revision.mjs`), and Pandoc is recommended: without it the check is less strict; when the portal is connected `copyedit` and `revision-pass` also call iasp's
   `validate_markdown` on drafts with IASP blocks or quote markers.
 - The agent needs access to the skill files, the relevant MCP tools, and, for
   local checking, permission to run the commands and read the draft files.
@@ -73,9 +77,9 @@ table; use an absolute path for a project directory.
 ```bash
 skill_dir="$HOME/.claude/skills"
 mkdir -p "$skill_dir"
-for skill in portal-article book-review cited-article source-survey draft-check \
-  quote-harvest concept-dossier counter-reading reading-gaps quote-audit \
-  staging-triage concept-audit copyedit revision-pass; do
+for skill in portal-article book-review portal-prepare cited-article source-survey draft-check \
+  quote-harvest concept-dossier counter-reading reading-gaps piece-outline quote-audit \
+  staging-triage concept-audit structure-pass copyedit revision-pass; do
   if [ -e "$skill_dir/$skill" ] || [ -L "$skill_dir/$skill" ]; then
     printf 'Already exists: %s\n' "$skill_dir/$skill"
   else
@@ -102,8 +106,9 @@ their names. **Do not copy only `SKILL.md`.** Some files in this checkout are
 relative symlinks, and a copied skill folder alone leaves them broken:
 
 - `cited-article/check-draft.mjs` links to `../scripts/check-draft.mjs`.
-- `copyedit/compare-revision.mjs` and `revision-pass/compare-revision.mjs` link to
-  `../scripts/compare-revision.mjs`.
+- `copyedit/compare-revision.mjs`, `revision-pass/compare-revision.mjs`, and
+  `structure-pass/compare-revision.mjs` link to `../scripts/compare-revision.mjs`.
+- `portal-prepare/compare-prepared.mjs` links to `../scripts/compare-prepared.mjs`.
 - `library.md` in every research and writing skill's folder links to `../shared/library.md`.
 
 Replace each copied link with the actual file it points to (`cp -rL` does this
@@ -122,8 +127,10 @@ This also applies to import tools that copy the skill directory.
 3. Ask the agent to list the relevant MCP tools. If they are missing, check the
    portal connection and authentication in that host.
 4. For `cited-article`, check that `check-draft.mjs` resolves and that `node`
-   and `pandoc` are available in the agent's execution environment. For `copyedit`
-   and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs; `pandoc` is recommended. For the
+   and `pandoc` are available in the agent's execution environment. For `structure-pass`,
+   `copyedit`, and `revision-pass`, check that `compare-revision.mjs` resolves and `node` runs;
+   for `portal-prepare`, check that `compare-prepared.mjs` resolves and `node` runs
+   (`pandoc` is recommended for all four). For the
    other skills, check that `library.md` in each folder opens.
 
 If a skill is missing, check the scope, exact directory names and `SKILL.md`
