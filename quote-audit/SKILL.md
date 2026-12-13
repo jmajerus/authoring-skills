@@ -74,28 +74,31 @@ library now holds `holdings.text`.
    Whenever a work has both `holdings.quotes` and `holdings.text`, check its `transcribed`
    quotes—prioritising any flagged `ocr_suspect`, `no_locator`, `anchor_lost`, or
    `anchor_missing`, or graded below A:
-   - `search_corpus` with `book_id` and two or three short four-to-six-word runs from the
-     quote, then `read_book` a page either side of the hit.
+   - For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and two or
+     three short four-to-six-word runs from the quote, then `read_book` a page either side of
+     the hit. For an indexed paper (`holdings.text.paper`), use `search_papers` with `paper`
+     and `read_paper` the same way.
    - Compare word for word and compare `locator` with `page_label` (or `section` for an EPUB).
-   - Sort each result: **matches** (confirmable against the e-book), **differs** (show both
+   - Sort each result: **matches** (confirmable against the file), **differs** (show both
      versions and plan a `propose_quote_fix` with `rationale` and `evidence`), or **not
      found** (try another run and check `get_work` for another edition before reporting).
 2. **Fragments that cannot stand alone.**
    Read each quote on its own. Flag any that begin mid-sentence or with a dangling reference
    ("This view…", "But…", "Yet…"), cut off a sentence before its turn, or omit an immediate
    qualification (per [library.md](library.md#how-much-to-save)). Where `holdings.text` exists,
-   `read_book` a page either side and note the shortest complete-thought passage (usually two
-   to five sentences) to propose via `add_quote` (`extends`).
+   `read_book` or `read_paper` a page either side and note the shortest complete-thought
+   passage (usually two to five sentences) to propose via `add_quote` (`extends`; note that a
+   paper quote can only be extended against a paper and a book quote against a book).
 3. **Printed-page offsets and edited volumes.**
-   When auditing a PDF book with `holdings.text`, inspect `get_book_outline`'s `page_labels`
-   field (which reports where `page_label` comes from and suggests a pin from the book's
-   contents and folios) and verify against `read_book` on the contents pages and one or two
-   chapter openings:
-   - If the PDF has a systematic book-wide offset and `pin_page_labels` is available: plan one
-     `pin_page_labels` call (`book_id` with `file_page` and `page_label`, or `ranges` for roman
-     front matter plus an arabic body) instead of per-quote `propose_quote_fix` calls. Note
-     that corpus-mcp's next refresh (within ~10 minutes) updates every quote saved from that
-     book automatically.
+   When auditing a PDF book or indexed paper with `holdings.text`, inspect `get_book_outline`'s
+   or `get_paper_outline`'s `page_labels` field (which reports where `page_label` comes from
+   and suggests a pin from the contents and folios) and verify against `read_book`/`read_paper`
+   (and `render_page` to visually confirm the printed folio on the page):
+   - If the PDF has a systematic offset and `pin_page_labels` is available (on `corpus-mcp` for
+     books with `book_id`, or `papers-mcp` for papers with `paper` and optional `attachment`):
+     plan one `pin_page_labels` call (`file_page` and `page_label`, or `ranges` for roman front
+     matter plus an arabic body) instead of per-quote `propose_quote_fix` calls. Note that the
+     next refresh (~10 minutes) updates every quote saved from that book or paper automatically.
    - If `pin_page_labels` is not available, or only one quote carries a wrong locator: plan
      `propose_quote_fix` with `page_label`, `rationale`, and `evidence`.
    - In an edited volume, flag quotes attributed to the editor where the chapter has its own

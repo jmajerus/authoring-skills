@@ -50,11 +50,12 @@ Otherwise gather from the library:
 2. **Saved quotes.** `search_quotes` by `concept` and by short query phrasings (and `get_quote`
    when needed for full text, grade, and flags). Prefer grade A; note any `ocr_suspect` or
    `no_locator` flag.
-3. **E-book text.** `list_shelves` to see which disciplines the library covers, then
-   `search_corpus` with several phrasings (`limit: 20`). For the strongest hits across two or
-   more shelves (or across the target book for `form=review`, using `get_book_outline` first),
-   `read_book` a page either side so you know where sentences begin and end and whether the
-   author is advancing a view or arguing against it. Never place a passage from a snippet.
+3. **E-book and paper text.** `list_shelves` to see which disciplines the library covers, then
+   `search_corpus` and `search_papers` with several phrasings (`limit: 20`). For the strongest
+   hits across two or more shelves or indexed papers (or across the target book for
+   `form=review`, using `get_book_outline` first), `read_book` or `read_paper` a page either
+   side so you know where sentences begin and end and whether the author is advancing a view or
+   arguing against it. Never place a passage from a snippet.
 4. **One opposing check.** Unless the writer already ran `counter-reading`, run at least one
    search through an `opposite` concept or a shelf away from the claim's home and read the best
    candidate in context. An honest outline plans where the argument bends or stops.

@@ -42,7 +42,8 @@ These sentences give you the words to search for.
 
 ## 3. Through the text
 
-`search_corpus` for the vocabulary of each opposing sentence. Three things help:
+`search_corpus` and `search_papers` for the vocabulary of each opposing sentence. Three things
+help:
 
 - `advanced: true` with `NEAR(blame accountability, 12)` finds the two ideas in one breath.
 - Search with `shelf` set to shelves away from the claim's home, which is the shelf most of
@@ -54,7 +55,7 @@ These sentences give you the words to search for.
 
 ## 4. Read each one in context
 
-`read_book` a page either side of every candidate. This step decides everything, because
+`read_book` or `read_paper` a page either side of every candidate. This step decides everything, because
 authors state a view in order to reject it, and a snippet cannot tell you which they are
 doing. You may set a candidate aside on its snippet only when the word is plainly used in
 another sense; a snippet that looks as if it agrees with the claim is still read, and any

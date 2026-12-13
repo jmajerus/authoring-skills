@@ -79,11 +79,14 @@ Nothing is saved or filed in this step.
      own, reuse its id (whole or as an excerpt). If a saved quote is a fragment of the passage
      needed, plan to extend it with `add_quote` (`extends`), per
      [library.md](library.md#how-much-to-save).
-  2. Otherwise `find_work` for the source. If it has `holdings.text`, `search_corpus` with
-     `book_id` and short runs, then `read_book` a page either side to confirm sentence
-     boundaries, `file_page`, `page_label` or `section`, and any printed-page offset (using
-     `get_book_outline` or the contents pages as in [book-review](../book-review/SKILL.md)
-     step 1).
+  2. Otherwise `find_work` for the source. If it has `holdings.text`:
+     - For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and short
+       runs, then `read_book` a page either side to confirm sentence boundaries, `file_page`,
+       `page_label` or `section`, and any printed-page offset (using `get_book_outline` or the
+       contents pages as in [book-review](../book-review/SKILL.md) step 1).
+     - For an indexed paper (`holdings.text.paper`), `search_papers` with `paper` and short
+       runs, then `read_paper` a page either side, checking `get_paper_outline` (and
+       `render_page` if needed) to confirm printed page labels.
   3. Classify each quotation:
      - **Reuse** — already in the quote store (matches or clean excerpt)
      - **Save new** — matches e-book text; plan the complete-thought passage to save as a
@@ -135,21 +138,25 @@ For each approved new quotation (and any approved fragment extension), follow
 [portal-article](../portal-article/SKILL.md) step 4 and [book-review](../book-review/SKILL.md)
 step 6:
 
-- `add_quote` with `work` = book id, `text` = the complete-thought passage from `read_book`,
-  `file_page` = the file page, `tags` = `["project:<project>", <matched concept labels>]`,
-  `comment` = a public-safe line on what the passage does in the author's argument and in the
-  piece, and `request_id` = `<project>-<n>` (or `extends` = fragment id when extending an
-  agent-saved fragment).
+- `add_quote` with `work` = book id (for a Calibre e-book) or the work's Zotero key / citekey
+  (for an indexed paper), `text` = the complete-thought passage from `read_book` or
+  `read_paper`, `file_page` = the file page, `tags` = `["project:<project>", <matched concept
+  labels>]`, `comment` = a public-safe line on what the passage does in the author's argument
+  and in the piece, and `request_id` = `<project>-<n>` (or `extends` = fragment id when
+  extending an agent-saved fragment).
 - Call `propose_quote_fix` for any printed-page offset or edited-volume `chapter_author`
   approved at step 3.
 - Call `cite_quote` for every quote (reused and new) and keep its `quote`, `citekey`,
   `locator_text`, `position`, and `warnings`.
-- Call `cite_passage` once per new book to be filed.
+- Call `cite_passage` once per new Calibre book to be filed (and on papers when confirming CSL
+  locators).
 
 ## 5. File and pin the books
 
-Skip if `file=off`. Otherwise follow [portal-article](../portal-article/SKILL.md) step 5 for
-each cited book where `book.zotero` is null:
+Skip if `file=off`. Indexed papers from `papers-mcp` are already in Zotero (only flag a paper
+if `cannot_cite` reports `no_citekey`). Otherwise follow
+[portal-article](../portal-article/SKILL.md) step 5 for each cited Calibre book where
+`book.zotero` is null:
 
 1. Check first with `zotero_search_items` (reading any loose-match fallback note at the top).
 2. File with `zotero_add_item` (`source_type: "bibtex"`, `collections: ["Corpus MCP/Staging"]`,

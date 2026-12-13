@@ -54,10 +54,14 @@ quotation, in double quotes. If that finds nothing, try a run from another part 
 wrong word in the draft defeats a phrase search, and the wrong word may be in your first run.
 Add `author` or `work` when the draft names one.
 
-**The e-book.** If the store has nothing, find the work with `find_work` (the title or author
-the draft gives). If it has `holdings.text`, `search_corpus` with `book_id` and the same short
-runs, then `read_book` at the hit's `file_page`, with the page before or after when the passage
-runs across a page break.
+**The e-book or indexed paper.** If the store has nothing, find the work with `find_work` (the
+title or author the draft gives). If it has `holdings.text`:
+- For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and the same
+  short runs, then `read_book` at the hit's `file_page`, with the page before or after when the
+  passage runs across a page break.
+- For an indexed paper (`holdings.text.paper`), `search_papers` with `paper` and the same short
+  runs, then `read_paper` at the hit's `file_page` (checking `get_paper_outline` and, if
+  needed, `render_page` to confirm printed page labels or damaged PDF text).
 
 Then compare word for word, and give one verdict:
 

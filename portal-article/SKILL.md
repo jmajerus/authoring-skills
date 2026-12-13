@@ -24,6 +24,7 @@ search your tool list for the last word before giving up.
 |---|---|---|
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `cite_passage`, `pin_citekey`, `list_shelves`, `list_books` |
+| papers | What do the indexed papers' PDFs say? | `search_papers`, `read_paper`, `get_paper_outline`, `cite_passage`, `render_page` |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term` |
 | zotero | Is the work catalogued? | `zotero_search_items`, `zotero_add_item`, `zotero_get_item_metadata` |
@@ -71,9 +72,10 @@ term in an answer carries the `key` to reuse.
 
 ## 2. Gather
 
-Run `search_corpus` with several phrasings, then `read_book` a page or two either side of
-each good hit so you know where sentences begin and end and what the author was arguing.
-Search results are snippets; never quote from a snippet.
+Run `search_corpus` and `search_papers` with several phrasings, then `read_book` or
+`read_paper` a page or two either side of each good hit so you know where sentences begin and
+end and what the author was arguing (check `get_paper_outline` before quoting a paper's printed
+page number). Search results are snippets; never quote from a snippet.
 
 For paper books, `search_quotes` by `concept` returns the transcribed quotes with their
 grade and flags. Prefer grade A. A flag of `ocr_suspect` or `no_locator` is worth mentioning
@@ -99,12 +101,13 @@ proposals.)
 
 ## 4. Secure the quotes
 
-For each new passage, `add_quote` with `work` = the book id (`main:42`), the exact text,
-`file_page` = the `file_page` `read_book` showed, `tags` = `project:<slug>` plus concept labels,
-a `comment` saying what the passage does in the author's argument and in the piece, and
-`request_id` = `<slug>-<n>` so a retry doesn't save it twice. A result other than `verified`
-means the words were not checked; if nothing is saved, the error lists the closest passages,
-and you quote again from those.
+For each new passage, `add_quote` with `work` = the book id (`main:42`) for a Calibre e-book
+or the work's Zotero key (`zotero:<library>/<key>`) / citekey for an indexed paper, the exact
+text, `file_page` = the `file_page` `read_book` or `read_paper` showed, `tags` =
+`project:<slug>` plus concept labels, a `comment` saying what the passage does in the author's
+argument and in the piece, and `request_id` = `<slug>-<n>` so a retry doesn't save it twice. A
+result other than `verified` means the words were not checked; if nothing is saved, the error
+lists the closest passages, and you quote again from those.
 
 Two numbers describe where a passage is, and they are never interchangeable. `file_page` is
 the position in the book's file, the number `read_book` and `search_corpus` work in.
@@ -127,8 +130,9 @@ the same `file_page`; its `bibtex` is what you file.
 
 ## 5. File the books
 
-A cited book needs a citekey that will not change. For each new book where `book.zotero` is
-null:
+A cited work needs a citekey that will not change. Indexed papers from `papers-mcp` are already
+in Zotero (mention in the handover only if one still lacks a citekey). For each new Calibre
+book where `book.zotero` is null:
 
 1. Look first with `zotero_search_items` (title or author, short). When it finds nothing it
    falls back to looser matches and says so in a note at the top; read that note. A list of

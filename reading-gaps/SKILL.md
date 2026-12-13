@@ -20,8 +20,8 @@ You need the list of works that bear on the topic before you can see what is wro
 - `list_concepts` with the topic as `query`, for the owner's name for it and its alternative
   labels.
 - `search_quotes` by `concept` and by `query`: the works already quoted.
-- `search_corpus` for three or four phrasings, `limit: 20`: group the hits by book and keep
-  the books with hits in more than one section.
+- `search_corpus` and `search_papers` for three or four phrasings, `limit: 20`: group the hits
+  by work and keep the books or papers with substantive coverage.
 - `find_work` with the topic's main word as `query`: works with the word in the title,
   including catalogue records with no text and no quotes.
 

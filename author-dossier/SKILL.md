@@ -23,7 +23,8 @@ up:
   spelling variant if the surname is common or transliterated). For each hit, note its `holdings`
   (`text`, `quotes`, or catalogue-only), year, citekey, and `cannot_cite`.
 - `list_books` with `query` set to the author's surname (or `search_corpus` with `author` set)
-  to catch e-books whose Calibre author field differs from Zotero's.
+  to catch e-books whose Calibre author field differs from Zotero's, plus `search_papers` with
+  `author` set to catch indexed papers.
 - `search_quotes` with `author` set to the author's surname (which also matches chapter authors
   and attributions) to catch paper books and edited-volume chapters in the quote store.
 

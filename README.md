@@ -1,7 +1,7 @@
 # authoring-skills
 
-The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's six servers
-(holdings, corpus, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
+The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's servers
+(holdings, corpus, papers, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
 
 ## Researching the library
 
@@ -11,6 +11,7 @@ Explores your shelves before or while you write. All but `quote-harvest` are str
 |---|---|---|
 | [source-survey](source-survey/SKILL.md) | What do I have on this topic? | Works by what can be done with them, the strongest passages, and thin spots |
 | [book-brief](book-brief/SKILL.md) | Give me a brief or chapter map of this book | Thesis, chapter-by-chapter map with reading scope, key passages, already-saved quotes, and neighbouring works in the library |
+| [paper-brief](paper-brief/SKILL.md) | Give me a brief of this paper (or compare 2–3 papers) | Question, thesis, method, section map with reading scope, visually checked tables/figures (`render_page`), key findings and limitations, saved quotes, and neighbouring papers and books |
 | [author-dossier](author-dossier/SKILL.md) | What do I have by and about this thinker? | Chronological inventory of works by and about them, recurring concepts, shifts across works, interlocutors, and coverage gaps |
 | [concept-dossier](concept-dossier/SKILL.md) | Trace this idea through my books | The concept's neighbours and opposites, what the authors say it is, and where they differ |
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
