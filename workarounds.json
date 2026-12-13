@@ -26,11 +26,11 @@
       "id": "zotero-search-loose-match-note",
       "service": "zotero-mcp",
       "tools": ["zotero_search_items"],
-      "problem": "When zotero_search_items finds nothing, it falls back to looser matches and says so only in a prose note at the top of the result, so unrelated items look like hits.",
-      "workaround": "The skills tell the agent to read the loose-match fallback note before using any item, and to treat unrelated titles under \"returned no results\" as no match.",
-      "wanted": "A structured flag on each item that matched loosely, or a strict mode that returns no items when nothing matches.",
-      "cost": ["context", "judgment", "silent-miss"],
-      "in": ["portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"]
+      "problem": "When the query returns nothing, zotero_search_items quietly retries with looser queries (author+year, author only, full text, semantic) and returns those items. Only a prose note at the top says so. An agent that misses the note takes unrelated items for matches.",
+      "workaround": "Before a title or author lookup is trusted, the skills check for the fallback note at the top of the result; when it is there, every item is a loose match, so the whole result is discarded and the work is treated as not in Zotero. Listing by tag alone (no query), or within a collection_key, never falls back.",
+      "wanted": "A strict option (such as fallback=false) that returns no items instead of retrying, or a machine-readable result-level marker such as fallback: 'semantic' | 'full-text' | 'author-only' | 'author-year' | null.",
+      "cost": ["context", "silent-miss"],
+      "in": ["cited-article/SKILL.md", "portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"]
     },
     {
       "id": "search-corpus-shelf-and-total",

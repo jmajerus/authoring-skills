@@ -18,7 +18,7 @@ Read [library.md](library.md) first: the tools, the three kinds of holding, keys
 `zotero_write_capabilities`), and works best with the `authoring-ext` portal connected beside
 `authoring` for `zotero_search_collections`, `zotero_get_collection_items`, and
 `zotero_set_item_collections`. If `authoring-ext` is not attached, fall back to
-`zotero_search_items` for `"corpus-mcp:needs-review"`, note that untagged items in the staging
+`zotero_search_items` listing by `tag: ["corpus-mcp:needs-review"]`, note that untagged items in the staging
 collection were not enumerated, and leave moving items out of staging to the owner. Tool names
 carry a prefix that changes between sessions; find a tool by the end of its name.
 
@@ -59,10 +59,12 @@ Choose the source from the request:
     `staging`), and call `zotero_get_collection_items` with `collection_key`,
     `detail: "summary"`, `limit`, and `offset` as needed. This enumerates every item in the
     staging collection, whether tagged `corpus-mcp:needs-review` or not.
-  - **Fallback (base portal only)**: call `zotero_search_items` for `"corpus-mcp:needs-review"`
-    (or `"corpus-mcp"`, or specific titles and authors the owner names), reading any loose-match
-    fallback note at the top of the result so unrelated items are not included, and note in the
-    report that untagged items in `staging` could not be listed without `authoring-ext`.
+  - **Fallback (base portal only)**: call `zotero_search_items` with no `query` and
+    `tag: ["corpus-mcp:needs-review"]` (or `["corpus-mcp"]` for everything the skills filed),
+    with a `limit` large enough for the batch. Listing by tag never falls back to looser
+    matches, so every item returned has the tag. For titles and authors the owner names, pick
+    them from the `corpus-mcp` list rather than searching by `query`. Note in the report that
+    untagged items in `staging` could not be listed without `authoring-ext`.
   - For each item in the batch, call `zotero_get_item_metadata` (`format: "json"`). To pair it
     with `holdings.text` (`book_id`) and `cannot_cite`, call `find_work` with `key` set to
     `calibre:<uuid>` (normalising any `Calibre UUID: <uuid>` line in `extra` to the `calibre:`
@@ -119,9 +121,11 @@ Sort the batch into four clear groups:
   `proposed_citekey` → `zotero_update_item` with `fields: {citation_key: …}` → `pin_citekey`).
   Once fixed and `matched`, also eligible for promotion if the owner approves.
 - **Uncatalogued (`not_in_zotero`)** — check first with `zotero_search_items` (in case Corpus's
-  30-minute mirror is stale), then plan `cite_passage` → `zotero_add_item` into `staging` →
-  `zotero_update_item` (if title-page corrections, `citation_key`, or `Calibre UUID:` are
-  needed) → `pin_citekey`. Leave newly filed items in `staging` until reviewed.
+  30-minute mirror is stale; if a note at the top of the result says it fell back to looser
+  matches, every item in it is a loose match and the book is not there), then plan
+  `cite_passage` → `zotero_add_item` into `staging` → `zotero_update_item` (if title-page
+  corrections, `citation_key`, or `Calibre UUID:` are needed) → `pin_citekey`. Leave newly
+  filed items in `staging` until reviewed.
 - **Needs human decision** — `ambiguous_edition` (candidates listed), `no_citekey` with no
   `holdings.text`, missing/unreadable copyright page, or a citekey conflict with an existing
   pin.

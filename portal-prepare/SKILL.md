@@ -160,7 +160,8 @@ if `cannot_cite` reports `no_citekey`). Otherwise follow
 [portal-article](../portal-article/SKILL.md) step 5 for each cited Calibre book where
 `book.zotero` is null:
 
-1. Check first with `zotero_search_items` (reading any loose-match fallback note at the top).
+1. Check first with `zotero_search_items`. If a note at the top of the result says it fell back
+   to looser matches, every item in it is a loose match and the book is not in Zotero.
 2. File with `zotero_add_item` (`source_type: "bibtex"`, `collections: ["Corpus MCP/Staging"]`,
    `create_missing_collections: true`, `tags: ["corpus-mcp"]`, adding
    `"corpus-mcp:needs-review"` when `cite_passage` warned about missing metadata). If writing
