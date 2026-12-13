@@ -1,38 +1,37 @@
 # authoring-skills
 
-The skills an agent follows to write from the library through the Authoring MCP portal's six servers
+The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's six servers
 (holdings, corpus, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
 
-| Skill | For |
-|---|---|
-| [portal-article](portal-article/SKILL.md) | A standalone essay through all six servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
-| [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
-| [review-essay](review-essay/SKILL.md) | A comparative review essay putting two to four books in dialogue around a shared question, rendered by iasp-mcp like portal-article |
-| [portal-prepare](portal-prepare/SKILL.md) | A draft the writer wrote themselves, wired with verified quotes, citekeys, Zotero staging, IASP markup, and iasp-mcp renders without altering their prose |
-| [adapt-piece](adapt-piece/SKILL.md) | A finished, cited piece adapted into a shorter post, newsletter summary, talk outline, social thread, or handout without dropping qualifiers or altering carried-over quotes |
-| [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
+## Researching the library
 
-## Research aids
-
-For a writer who does the writing themselves. Each hands back a report, and all but quote-harvest only read.
+Explores your shelves before or while you write. All but `quote-harvest` are strictly read-only.
 
 | Skill | The writer asks | It hands back |
 |---|---|---|
 | [source-survey](source-survey/SKILL.md) | What do I have on this topic? | Works by what can be done with them, the strongest passages, and thin spots |
 | [book-brief](book-brief/SKILL.md) | Give me a brief or chapter map of this book | Thesis, chapter-by-chapter map with reading scope, key passages, already-saved quotes, and neighbouring works in the library |
 | [author-dossier](author-dossier/SKILL.md) | What do I have by and about this thinker? | Chronological inventory of works by and about them, recurring concepts, shifts across works, interlocutors, and coverage gaps |
-| [draft-check](draft-check/SKILL.md) | Are the quotes and citations in my draft right? | Each quotation compared with the saved quote or the e-book, and each citation's work and page |
-| [archive-check](archive-check/SKILL.md) | Have I already used this quote, made this point, or contradicted an earlier piece? | Reused quotations across project tags, repeated claims or examples, shifts from earlier pieces, and callback opportunities; read-only |
-| [quote-harvest](quote-harvest/SKILL.md) | Collect the passages worth keeping from this book | Candidate passages, saved as verified quotes once approved |
 | [concept-dossier](concept-dossier/SKILL.md) | Trace this idea through my books | The concept's neighbours and opposites, what the authors say it is, and where they differ |
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
 | [reading-gaps](reading-gaps/SKILL.md) | What am I missing on this topic? | Works held but not citable, never quoted, or without text, and works the owner's books cite that are not held |
 | [reading-path](reading-path/SKILL.md) | What order should I read my books on this topic? | A staged reading plan (orientation, core arguments, counter-readings, going further) naming specific chapters and any missing steps |
+| [quote-harvest](quote-harvest/SKILL.md) | Collect the passages worth keeping from this book | Candidate passages, saved as verified quotes once approved |
+
+## Writing your own draft
+
+Supports a piece you write yourself: outlining from the library, checking quotes and prior pieces, and wiring the finished draft for the portal without altering your prose.
+
+| Skill | The writer asks | It hands back |
+|---|---|---|
 | [piece-outline](piece-outline/SKILL.md) | Outline a piece I'll write myself from my books | A section-by-section claim-and-evidence arc with placed passages, an opposing beat, and what the writer still needs to supply; no drafted prose |
+| [draft-check](draft-check/SKILL.md) | Are the quotes and citations in my draft right? | Each quotation compared with the saved quote or the e-book, and each citation's work and page |
+| [archive-check](archive-check/SKILL.md) | Have I already used this quote, made this point, or contradicted an earlier piece? | Reused quotations across project tags, repeated claims or examples, shifts from earlier pieces, and callback opportunities; read-only |
+| [portal-prepare](portal-prepare/SKILL.md) | Wire my finished draft for the portal without editing my prose | Verified quotes, quote markers, citekeys, Zotero staging, IASP markup, and iasp-mcp renders checked against the original prose |
 
 ## Revising prose
 
-For a draft that already exists, the writer's own or one the skills above drafted. None needs the library.
+For a draft that already exists, the writer's own or one an agent drafted. None needs the library.
 `structure-pass` only reads and critiques the macro shape; `copyedit` and `revision-pass` propose every sentence
 edit, apply only the ones the writer approves to a copy, and never touch quotations, citations, numbers, headings, or
 IASP markup.
@@ -40,10 +39,22 @@ IASP markup.
 | Skill | The writer asks | It hands back |
 |---|---|---|
 | [structure-pass](structure-pass/SKILL.md) | Does this draft's structure hold? | A reverse outline from the prose itself, thesis arrival, section balance, repetition, missing beats, and concrete move/split options |
-| [copyedit](copyedit/SKILL.md) | Proofread this, or tighten it | Grammar, spelling, and filler fixed; anything that would touch meaning listed as a note, not edited |
 | [revision-pass](revision-pass/SKILL.md) | Revise this, or tell me what's weak | Questions about the argument and claims first, then clarity, euphemism, concision, and fluency edits one kind at a time, rated by severity, with an effort setting and a section-by-section mode for long drafts; a log and, if wanted, an AI-disclosure statement |
+| [copyedit](copyedit/SKILL.md) | Proofread this, or tighten it | Grammar, spelling, and filler fixed; anything that would touch meaning listed as a note, not edited |
 
 copyedit is the one to give a smaller model: its rules are mechanical where revision-pass's need judgment.
+
+## Agent-drafted pieces
+
+The agent drafts or adapts a finished piece from the library, with verified quotes and citations.
+
+| Skill | For |
+|---|---|
+| [portal-article](portal-article/SKILL.md) | A standalone essay through all six servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
+| [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
+| [review-essay](review-essay/SKILL.md) | A comparative review essay putting two to four books in dialogue around a shared question, rendered by iasp-mcp like portal-article |
+| [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
+| [adapt-piece](adapt-piece/SKILL.md) | A finished, cited piece adapted into a shorter post, newsletter summary, talk outline, social thread, or handout without dropping qualifiers or altering carried-over quotes |
 
 ## Curating the library
 
