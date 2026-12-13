@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "name": "Writing",
+      "about": "The agent drafts a whole piece from the library, its quotes verified and its sources cited.",
+      "skills": ["portal-article", "book-review", "cited-article"]
+    },
+    {
+      "name": "Research aids",
+      "about": "For a writer who does the writing themselves. Each hands back a report, and all but quote-harvest only read.",
+      "skills": ["source-survey", "draft-check", "quote-harvest", "concept-dossier", "counter-reading", "reading-gaps"]
+    },
+    {
+      "name": "Prose revision",
+      "about": "For a draft that already exists, the writer's own or one the skills above drafted.",
+      "skills": ["copyedit", "revision-pass"]
+    }
+  ]
+}

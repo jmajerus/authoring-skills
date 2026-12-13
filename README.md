@@ -72,6 +72,10 @@ a tool, change the list in the same commit; `node --test` checks that every tool
 A tool the skills name without calling (one they say is the owner's to use, such as `request_open_book`) goes
 under `named_only`, by service: ops watches it for renames but doesn't need it in the skills' portal.
 
+[skill-groups.json](skill-groups.json) puts the skills in named groups, in the order the ops server's skills page and
+its `list_skills` show them. A new skill goes in a group in the same commit; `node --test` fails on a skill in no
+group, in two, or a group naming a skill with no folder.
+
 ## Installing
 
 See [INSTALLING.md](INSTALLING.md) for Claude Code, Codex, GitHub Copilot,
