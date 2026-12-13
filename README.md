@@ -61,6 +61,8 @@ well-formed `SKILL.md` whose links resolve.
 [tools-used.json](tools-used.json) lists the MCP tools the skills call, by service. The suite's ops server
 (authoring-ops-mcp) reads it and reports when a service stops listing one. When a skill starts or stops calling
 a tool, change the list in the same commit; `node --test` checks that every tool listed is named in a skill.
+A tool the skills name without calling (one they say is the owner's to use, such as `request_open_book`) goes
+under `named_only`, by service: ops watches it for renames but doesn't need it in the skills' portal.
 
 ## Installing
 

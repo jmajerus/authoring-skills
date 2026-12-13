@@ -10,7 +10,9 @@ import path from "node:path";
 import { test } from "node:test";
 
 const ROOT = path.join(import.meta.dirname, "..");
-const used = JSON.parse(fs.readFileSync(path.join(ROOT, "tools-used.json"), "utf8"));
+// named_only: tools the skills name without calling (one they say is the owner's to use). The ops server watches
+// them for renames but doesn't need them in the skills' portal. Every other key is a service the skills call.
+const { named_only: namedOnly = {}, ...used } = JSON.parse(fs.readFileSync(path.join(ROOT, "tools-used.json"), "utf8"));
 
 const skills = fs.readdirSync(ROOT).filter((d) => fs.existsSync(path.join(ROOT, d, "SKILL.md")));
 // A skill's text is its SKILL.md and the Markdown beside it (a symlink to a shared file is read through).
@@ -33,3 +35,15 @@ for (const [service, tools] of Object.entries(used)) {
     assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from tools-used.json or name it in the skill`);
   });
 }
+
+test("named_only maps services to tools the skills name but don't call", () => {
+  assert.ok(namedOnly && typeof namedOnly === "object" && !Array.isArray(namedOnly), "named_only is an object of services");
+  for (const [service, tools] of Object.entries(namedOnly)) {
+    assert.match(service, /^[a-z][a-z0-9-]*$/, `${service} is not a service name`);
+    assert.ok(Array.isArray(tools) && tools.length > 0, `${service} lists no tools`);
+    const called = tools.filter((tool) => used[service]?.includes(tool));
+    assert.deepEqual(called, [], `${called.join(", ")} is listed both as called and as named only`);
+    const unnamed = tools.filter((tool) => !named.has(tool));
+    assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from named_only`);
+  }
+});
