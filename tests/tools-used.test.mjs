@@ -10,11 +10,14 @@ import path from "node:path";
 import { test } from "node:test";
 
 const ROOT = path.join(import.meta.dirname, "..");
-// extended: tools called only by skills that use a secondary portal (such as authoring-ext beside authoring). The
-// ops server watches them for renames and checks that some portal lists them, without forcing them into the base
-// skills portal. named_only: tools the skills name without calling (one they say is the owner's to use), watched
-// for renames with no portal requirement. Every other key is a service whose tools the base skills portal needs.
-const { named_only: namedOnly = {}, extended = {}, ...used } = JSON.parse(fs.readFileSync(path.join(ROOT, "tools-used.json"), "utf8"));
+// Three sections, each by service. core: tools the skills call through the skills' portal (authoring), which must
+// have each one. extended: tools called only by skills that use another portal added beside it (such as
+// authoring-ext); the ops server checks that some portal lists them, without forcing them into authoring.
+// mentioned: tools the skills' text names but no skill calls (one a skill tells the owner to use), watched for
+// renames with no portal requirement. A tool is in one section only.
+const SECTIONS = ["core", "extended", "mentioned"];
+const file = JSON.parse(fs.readFileSync(path.join(ROOT, "tools-used.json"), "utf8"));
+const { core = {} } = file;
 
 const skills = fs.readdirSync(ROOT).filter((d) => fs.existsSync(path.join(ROOT, d, "SKILL.md")));
 // A skill's text is its SKILL.md and the Markdown beside it (a symlink to a shared file is read through).
@@ -22,44 +25,34 @@ const text = skills.flatMap((skill) => fs.readdirSync(path.join(ROOT, skill)).fi
   .map((f) => fs.readFileSync(path.join(ROOT, skill, f), "utf8"))).join("\n");
 const named = new Set([...text.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]));
 
-test("tools-used.json maps each service to the tools called on it", () => {
-  assert.ok(Object.keys(used).length > 0);
-  for (const [service, tools] of Object.entries(used)) {
-    assert.match(service, /^[a-z][a-z0-9-]*$/, `${service} is not a service name`);
-    assert.ok(Array.isArray(tools) && tools.length > 0, `${service} lists no tools`);
-    assert.equal(new Set(tools).size, tools.length, `${service} lists a tool twice`);
-  }
+test("tools-used.json has the sections core, extended, and mentioned, and nothing else", () => {
+  assert.deepEqual(Object.keys(file).filter((k) => !SECTIONS.includes(k)), [], "tools-used.json's keys are core, extended, and mentioned");
+  assert.ok(Object.keys(core).length > 0, "core names no service");
 });
 
-for (const [service, tools] of Object.entries(used)) {
-  test(`every ${service} tool listed is named in a skill`, () => {
-    const unnamed = tools.filter((tool) => !named.has(tool));
-    assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from tools-used.json or name it in the skill`);
+for (const section of SECTIONS) {
+  test(`${section} maps services to tool names, each named in a skill`, () => {
+    const by = file[section] ?? {};
+    assert.ok(by && typeof by === "object" && !Array.isArray(by), `${section} is an object of services`);
+    for (const [service, tools] of Object.entries(by)) {
+      assert.match(service, /^[a-z][a-z0-9-]*$/, `${service} is not a service name`);
+      assert.ok(Array.isArray(tools) && tools.length > 0, `${section}.${service} lists no tools`);
+      assert.equal(new Set(tools).size, tools.length, `${section}.${service} lists a tool twice`);
+      const unnamed = tools.filter((tool) => !named.has(tool));
+      assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from ${section}.${service} or name it in the skill`);
+    }
   });
 }
 
-test("extended maps services to tools called only with an extended portal", () => {
-  assert.ok(extended && typeof extended === "object" && !Array.isArray(extended), "extended is an object of services");
-  for (const [service, tools] of Object.entries(extended)) {
-    assert.match(service, /^[a-z][a-z0-9-]*$/, `${service} is not a service name`);
-    assert.ok(Array.isArray(tools) && tools.length > 0, `${service} lists no tools`);
-    assert.equal(new Set(tools).size, tools.length, `${service} lists a tool twice`);
-    const core = tools.filter((tool) => used[service]?.includes(tool));
-    assert.deepEqual(core, [], `${core.join(", ")} is listed both as core and as extended`);
-    const unnamed = tools.filter((tool) => !named.has(tool));
-    assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from extended`);
-  }
-});
-
-test("named_only maps services to tools the skills name but don't call", () => {
-  assert.ok(namedOnly && typeof namedOnly === "object" && !Array.isArray(namedOnly), "named_only is an object of services");
-  for (const [service, tools] of Object.entries(namedOnly)) {
-    assert.match(service, /^[a-z][a-z0-9-]*$/, `${service} is not a service name`);
-    assert.ok(Array.isArray(tools) && tools.length > 0, `${service} lists no tools`);
-    assert.equal(new Set(tools).size, tools.length, `${service} lists a tool twice`);
-    const called = tools.filter((tool) => used[service]?.includes(tool) || extended[service]?.includes(tool));
-    assert.deepEqual(called, [], `${called.join(", ")} is listed both as called and as named only`);
-    const unnamed = tools.filter((tool) => !named.has(tool));
-    assert.deepEqual(unnamed, [], `no skill names ${unnamed.join(", ")}; drop it from named_only`);
+test("a tool is in one section only", () => {
+  const seen = new Map();
+  for (const section of SECTIONS) {
+    for (const [service, tools] of Object.entries(file[section] ?? {})) {
+      for (const tool of tools) {
+        const before = seen.get(`${service} ${tool}`);
+        assert.equal(before, undefined, `${service}'s ${tool} is in both ${before} and ${section}`);
+        seen.set(`${service} ${tool}`, section);
+      }
+    }
   }
 });
