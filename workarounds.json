@@ -30,7 +30,8 @@
       "workaround": "Before a title or author lookup is trusted, the skills check for the fallback note at the top of the result; when it is there, every item is a loose match, so the whole result is discarded and the work is treated as not in Zotero. Listing by tag alone (no query), or within a collection_key, never falls back.",
       "wanted": "A strict option (such as fallback=false) that returns no items instead of retrying, or a machine-readable result-level marker such as fallback: 'semantic' | 'full-text' | 'author-only' | 'author-year' | null.",
       "cost": ["context", "silent-miss"],
-      "in": ["cited-article/SKILL.md", "portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"]
+      "in": ["cited-article/SKILL.md", "portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"],
+      "issue": "https://github.com/jmajerus/zotero-mcp/issues/7"
     },
     {
       "id": "search-corpus-shelf-and-total",
