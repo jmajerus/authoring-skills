@@ -173,10 +173,44 @@ for (const mode of ["pandoc", "fallback"]) {
     assert.equal(compareText(am, 'She wrote, "words matter"\n').exit, 1);
   });
 
-  test("removing a parenthetical without an added citation, or removing non-parenthetical prose, fails", () => {
+  test("removing a parenthetical without an added citation, or replacing prose parentheticals, fails", () => {
     const orig = "This claim (which matters greatly) holds true.\n";
     assert.equal(compareText(orig, "This claim holds true.\n").exit, 1);
+    assert.equal(compareText(orig, "This claim [@a2020] holds true.\n").exit, 1);
+    assert.equal(compareText("The system (which launched in 1999) broke.\n", "The system [@a2020] broke.\n").exit, 1);
+    assert.equal(compareText("Some think so (Not everyone agrees with this).\n", "Some think so [@a2020].\n").exit, 1);
     assert.equal(compareText("This claim holds true here.\n", "This claim [@a2020] here.\n").exit, 1);
+    // Non-citation trailing dash or parenthetical inside a block quote also fails.
+    assert.equal(compareText("> Quoted words.\n> — which nobody expected.\n", "> Quoted words.\n> [@a2020]\n").exit, 1);
+    assert.equal(compareText("> Quoted words (which nobody expected).\n", "> Quoted words.\n> [@a2020]\n").exit, 1);
+    // Recognizable informal citation forms pass and are audited.
+    for (const cite of ["(Lerner 1985)", "(*The Dance of Anger*, p. 74)", "(ibid., p. 12)", "(Harriet Lerner)", "(Miller, 44-45)"]) {
+      const r = compareText(`The point stands ${cite}.\n`, "The point stands [@lerner1985].\n");
+      assert.equal(r.exit, 0, `expected ${cite} to pass`);
+      assert.equal(r.report.replaced_citations[0].removed, cite);
+    }
+    const bqAttr = compareText("> Quoted words.\n> — Harriet Lerner, The Dance of Anger\n", "> Quoted words.\n> [@lerner1985]\n");
+    assert.equal(bqAttr.exit, 0, JSON.stringify(bqAttr.report, null, 2));
+  });
+
+  test("an original ::: {.article} wrapper and its attributes must survive untouched", () => {
+    const wrapped = '::: {#main .article lang="en"}\n\n# Title\n\nProse here.\n\n:::\n';
+    const same = '::: {#main .article lang="en"}\n\n# Title\n\nProse here.\n\n## References\n\n:::\n';
+    const unwrapped = "# Title\n\nProse here.\n\n## References\n";
+    const changedAttr = "::: {.article}\n\n# Title\n\nProse here.\n\n## References\n\n:::\n";
+
+    const ok = compareText(wrapped, same);
+    assert.equal(ok.exit, 0, JSON.stringify(ok.report, null, 2));
+    assert.equal(ok.report.preserved.article_wrapper.same, true);
+    assert.equal(ok.report.added_wiring.article_wrapper, false);
+
+    const drop = compareText(wrapped, unwrapped);
+    assert.equal(drop.exit, 1);
+    assert.equal(drop.report.preserved.article_wrapper.same, false);
+
+    const alter = compareText(wrapped, changedAttr);
+    assert.equal(alter.exit, 1);
+    assert.equal(alter.report.preserved.article_wrapper.same, false);
   });
 
   test("existing footnotes, links, code, and comments must survive; arbitrary new comments fail", () => {

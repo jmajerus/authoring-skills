@@ -531,12 +531,13 @@ function parseWithPandoc(body) {
     return units;
   }
 
-  // Unwrap a single outer ::: {.article} wrapper if present.
+  // Unwrap a single outer ::: {.article} wrapper if present, keeping its attributes to verify
+  // that an original wrapper is never silently removed or altered.
   let topBlocks = ast.blocks;
-  let hasArticleWrapper = false;
+  let articleWrapper = null;
   const nonComment = topBlocks.filter((b) => b.t !== "RawBlock");
   if (nonComment.length === 1 && isArticle(nonComment[0])) {
-    hasArticleWrapper = true;
+    articleWrapper = attrStr(nonComment[0].c[0]);
     topBlocks = topBlocks.flatMap((b) => (isArticle(b) ? b.c[1] : [b]));
   }
 
@@ -551,7 +552,7 @@ function parseWithPandoc(body) {
   };
   if (/draft/.test(body)) findDrafts(pandocAst(body, READER.replace("+smart", "-smart")).blocks);
 
-  return { hasArticleWrapper, units, draftBlocks, meta: exact(ast.meta) };
+  return { articleWrapper, units, draftBlocks, meta: exact(ast.meta) };
 }
 
 // ---- Fallback line scanner (when Pandoc is not installed) ----
@@ -815,7 +816,7 @@ function parseWithFallback(body) {
         divStack.push({
           kind: "div",
           classes: classes.map((c) => `.${c}`),
-          attr: line.replace(/^\s*:{3,}\s*/, "").trim(),
+          attr: norm(line.replace(/^\s*:{3,}\s*/, "").replace(/\s*:*\s*$/, "")),
           article: classes.includes("article"),
           iasp: !classes.includes("article") && classes.some((c) => IASP_BLOCK_ROLES.has(c)),
           epigraph: classes.includes("epigraph"),
@@ -885,13 +886,13 @@ function parseWithFallback(body) {
   }
 
   let units = scanRange(0, lines.length);
-  let hasArticleWrapper = false;
+  let articleWrapper = null;
   const nonComment = units.filter((u) => u.kind !== "comment" && u.kind !== "quote_marker");
   if (nonComment.length === 1 && nonComment[0].kind === "div" && nonComment[0].article) {
-    hasArticleWrapper = true;
+    articleWrapper = nonComment[0].attr;
     units = units.flatMap((u) => (u.kind === "div" && u.article ? u.children : [u]));
   }
-  return { hasArticleWrapper, units, draftBlocks, meta: "" };
+  return { articleWrapper, units, draftBlocks, meta: "" };
 }
 
 // ---- Matching Divs & Flattening ----
@@ -1068,11 +1069,32 @@ function alignParts(orig, parts, cites) {
   return { ok: true, replaced };
 }
 
+// Recognizable informal citation / attribution forms, so ordinary prose parentheticals such as
+// "(which matters greatly)" or "(which launched in 1999)" are never silently dropped when a
+// Pandoc citation is inserted.
+const CITE_LOCATOR_TOKEN = /\b(?:pp?\.|chap(?:ter)?\.?|ch\.|sec\.|vol\.|no\.|loc\.|pt\.|part|fn\.|n\.|ll?\.|§)\s*(?:\d|[IVXLCDM]+\b|["“'])/iu;
+const CITE_STARTER = /^(?:(?:see(?:\s+also)?|cf\.?|e\.g\.?,?|compare|ibid\.?|op\.\s*cit\.?|loc\.\s*cit\.?|pp?\.|chap(?:ter)?\.?|ch\.|sec\.|vol\.|no\.|loc\.|pt\.|part|fn\.|n\.|ll?\.|§)\b|[\p{Lu}*_"'“‘\d])/iu;
+const CITE_YEAR = /^(?:(?:see(?:\s+also)?|cf\.?|e\.g\.?,?|compare)\s+)?(?:(?:\*[^*\n]+\*|_[^_\n]+_|\p{Lu}[\p{L}'’.-]+(?:(?:\s*[,;&/-]\s*|\s+)(?:and|&|van|von|de|del|la|le|da|di|et\s+al\.?|of|the|in|on|for|to|a|an|\p{Lu}[\p{L}'’.-]+))*)\s*,?\s*)?(?:1[4-9]\d{2}|20\d{2})[a-z]?(?:\s*[,:;]\s*[^()]{1,40})?$/u;
+const CITE_LATIN = /^(?:(?:see(?:\s+also)?|cf\.?)\s+)?(?:(?:ibid\.?|op\.\s*cit\.?|loc\.\s*cit\.?)(?:\s*[,:;]\s*[^()]{1,40})?|\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*\s+et\s+al\.?(?:\s*[,:;]\s*[^()]{1,40})?)$/iu;
+const CITE_ITALIC_TITLE = /^(?:(?:see(?:\s+also)?|cf\.?)\s+)?(?:\p{Lu}[\p{L}'’.,\s&-]{0,40},\s*)?(?:\*[^*\n]+\*|_[^_\n]+_)(?:\s*[,:;]\s*[^()]{1,50})?$/u;
+const CITE_AUTHOR_PAGE = /^(?:(?:see|cf\.?|compare|also)\s+)?\p{Lu}[\p{L}'’.-]+(?:[\s,&-]+(?:and|van|von|de|del|la|le|da|di|\p{Lu}[\p{L}'’.-]+)){0,5},?\s+\d+(?:[-–]\d+)?$/u;
+const CITE_AUTHOR_ONLY = /^(?:(?:see|cf\.?|compare)\s+)?\p{Lu}[\p{L}'’.-]+(?:(?:\s*[,;&]\s*|\s+)(?:and|&|van|von|de|del|la|le|da|di|et\s+al\.?|\p{Lu}[\p{L}'’.-]+)){0,5}$/u;
+const CITE_AUTHOR_TITLE = /^\p{Lu}[\p{L}'’.-]+(?:\s+(?:and|&|van|von|de|del|la|le|da|di|\p{Lu}[\p{L}'’.-]+)){0,4},\s*\p{Lu}[^.?!]*$/u;
+
+function looksLikeCitation(inner) {
+  const s = inner.trim();
+  if (!s || s.length > 120) return false;
+  if (CITE_LOCATOR_TOKEN.test(s) && CITE_STARTER.test(s)) return true;
+  if (CITE_YEAR.test(s) || CITE_LATIN.test(s) || CITE_ITALIC_TITLE.test(s)) return true;
+  if (CITE_AUTHOR_PAGE.test(s) || CITE_AUTHOR_ONLY.test(s)) return true;
+  return false;
+}
+
 function gapAllowed(gap) {
   if (!gap) return true;
   if (gap.length > 120) return false;
-  // A single parenthetical informal citation such as "(Lerner, p. 107)" or "(*Title*, chap. 3)".
-  return /^\([^()]+\)$/.test(gap);
+  const m = /^\(([^()]+)\)$/.exec(gap);
+  return m ? looksLikeCitation(m[1]) : false;
 }
 
 // Match an original block quote against a prepared block quote. Allows removing a trailing
@@ -1102,7 +1124,12 @@ function matchBlockQuote(origBq, prepBq) {
 
 function isTrailingAttribution(s) {
   if (!s || s.length > 120) return false;
-  return /^(?:[-–—]{1,2}\s*\S|\([^()]+\)$)/.test(s);
+  const paren = /^\(([^()]+)\)$/.exec(s);
+  if (paren) return looksLikeCitation(paren[1]);
+  const dash = /^[-–—]{1,2}\s*(.+)$/.exec(s);
+  if (!dash) return false;
+  const body = dash[1].trim();
+  return looksLikeCitation(body) || CITE_AUTHOR_TITLE.test(body);
 }
 
 // ---- Sequence comparison helpers ----
@@ -1357,7 +1384,16 @@ const quotes = {
   changed: quotesChanged.slice(0, 20),
 };
 
+const articleWrapperCheck = parsedA.articleWrapper == null
+  ? { same: true, original: null, prepared: parsedB.articleWrapper }
+  : {
+      same: parsedB.articleWrapper === parsedA.articleWrapper,
+      original: parsedA.articleWrapper,
+      prepared: parsedB.articleWrapper,
+    };
+
 const preserved = {
+  article_wrapper: articleWrapperCheck,
   headings: { same: !headingsDiff, original: origFlat.headings.length, prepared: prepHeadings.length, ...(headingsDiff ?? {}) },
   links: { same: !linksDiff, original: origFlat.links.length, prepared: prepFlat.links.length, ...(linksDiff ?? {}) },
   code: { same: !codeDiff, original: origFlat.code.length, prepared: prepFlat.code.length, ...(codeDiff ?? {}) },
@@ -1370,7 +1406,7 @@ const preserved = {
 };
 
 const addedWiring = {
-  article_wrapper: !parsedA.hasArticleWrapper && parsedB.hasArticleWrapper,
+  article_wrapper: parsedA.articleWrapper == null && parsedB.articleWrapper != null,
   references_heading: referencesHeadingAdded,
   quote_markers: quoteMarkersCheck.added,
   citations: existingCitationsCheck.added,
