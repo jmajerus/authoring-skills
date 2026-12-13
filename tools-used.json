@@ -1,19 +1,22 @@
 {
   "core": {
-    "holdings-mcp": ["find_work", "get_work", "status"],
-    "corpus-mcp": ["search_corpus", "read_book", "get_book_outline", "cite_passage", "pin_citekey", "list_shelves", "list_books", "status", "find_open_books"],
+    "holdings-mcp": ["find_work", "get_work"],
+    "corpus-mcp": ["search_corpus", "read_book", "get_book_outline", "cite_passage", "pin_citekey", "list_shelves", "list_books", "find_open_books"],
     "quote-mcp": ["search_quotes", "get_quote", "get_concept", "list_concepts", "add_quote", "cite_quote", "propose_quote_fix"],
     "terminology-mcp": ["search_terms", "get_term", "get_graph", "list_sets"],
     "zotero-mcp": ["zotero_search_items", "zotero_get_item_metadata", "zotero_add_item", "zotero_update_item", "zotero_write_capabilities"],
     "iasp-mcp": ["get_authoring_guide", "validate_markdown", "render_document"]
   },
   "extended": {
-    "corpus-mcp": ["pin_page_labels", "vocabulary_report"],
+    "corpus-mcp": ["list_tags", "get_tag_vocabulary", "vocabulary_report", "tagging_worklist", "propose_tags", "add_provisional_term", "pin_page_labels"],
+    "papers-mcp": ["intake_worklist", "upload_worklist", "calibre_worklist", "identify_paper", "file_paper", "file_uploads", "file_calibre_papers", "refresh"],
     "quote-mcp": ["worklist", "update_quote", "delete_quote"],
     "terminology-mcp": ["list_schemes", "get_term_collections", "validate_term", "propose_term"],
-    "zotero-mcp": ["zotero_search_collections", "zotero_get_collection_items", "zotero_set_item_collections"]
+    "zotero-mcp": ["zotero_search_collections", "zotero_get_collection_items", "zotero_set_item_collections", "zotero_attach_file", "zotero_batch_update"],
+    "iasp-mcp": ["publish_to_ghost", "get_ghost_post", "rerender_ghost_post", "ai_disclosure"]
   },
   "mentioned": {
-    "corpus-mcp": ["request_open_book"]
+    "holdings-mcp": ["status"],
+    "corpus-mcp": ["status", "request_open_book"]
   }
 }

@@ -22,7 +22,7 @@ search your tool list for the last word before giving up.
 
 | Server | It answers | Tools you will use |
 |---|---|---|
-| holdings | What does the owner have, and in what form? | `find_work`, `get_work`, `status` |
+| holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `cite_passage`, `pin_citekey`, `list_shelves`, `list_books` |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term` |

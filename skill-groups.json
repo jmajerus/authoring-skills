@@ -7,8 +7,8 @@
     },
     {
       "name": "Writing your own draft",
-      "about": "Supports a piece you write yourself: outlining from the library, checking quotes and prior pieces, and wiring the finished draft for the portal without altering your prose.",
-      "skills": ["piece-outline", "draft-check", "archive-check", "portal-prepare"]
+      "about": "Supports a piece you write yourself: outlining from the library, checking quotes and prior pieces, wiring the finished draft for the portal without altering your prose, and saving finished essays to Ghost.",
+      "skills": ["piece-outline", "draft-check", "archive-check", "portal-prepare", "ghost-publish"]
     },
     {
       "name": "Revising prose",
@@ -22,8 +22,8 @@
     },
     {
       "name": "Curating the library",
-      "about": "Keeps the quote store, Zotero staging, and concept thesaurus in shape.",
-      "skills": ["quote-audit", "staging-triage", "concept-audit"]
+      "about": "Keeps the quote store, Zotero staging, paper intake, Calibre book tags, and concept thesaurus in shape.",
+      "skills": ["quote-audit", "staging-triage", "paper-intake", "corpus-tagging", "concept-audit"]
     }
   ]
 }
