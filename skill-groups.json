@@ -2,28 +2,23 @@
   "groups": [
     {
       "name": "Writing",
-      "about": "Drafts and renders a finished piece from the library.",
-      "skills": ["portal-article", "book-review", "cited-article"]
+      "about": "Drafts, wires, and renders a finished piece from the library.",
+      "skills": ["portal-article", "book-review", "portal-prepare", "cited-article"]
     },
     {
       "name": "Research aids",
-      "about": "Read-only reports and quote collection for a writer working in their own voice.",
-      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "quote-harvest", "draft-check"]
+      "about": "Reports, outlines, and quote collection for a writer working in their own voice.",
+      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "piece-outline", "quote-harvest", "draft-check"]
     },
     {
       "name": "Revising prose",
-      "about": "Refines an existing draft without touching quotations, citations, or IASP markup.",
-      "skills": ["revision-pass", "copyedit"]
+      "about": "Critiques structure and refines sentences without touching quotations, citations, or IASP markup.",
+      "skills": ["structure-pass", "revision-pass", "copyedit"]
     },
     {
       "name": "Curating the library",
       "about": "Keeps the quote store, Zotero staging, and concept thesaurus in shape.",
       "skills": ["quote-audit", "staging-triage", "concept-audit"]
-    },
-    {
-      "name": "Human writer",
-      "about": "Outlines, structure checks, and portal wiring for a piece the writer drafts themselves, without altering their prose.",
-      "skills": ["piece-outline", "structure-pass", "portal-prepare"]
     }
   ]
 }
