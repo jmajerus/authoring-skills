@@ -7,7 +7,12 @@
     "zotero-mcp": ["zotero_search_items", "zotero_get_item_metadata", "zotero_add_item", "zotero_update_item", "zotero_write_capabilities"],
     "iasp-mcp": ["get_authoring_guide", "validate_markdown", "render_document"]
   },
-  "extended": {},
+  "extended": {
+    "corpus-mcp": ["pin_page_labels", "vocabulary_report"],
+    "quote-mcp": ["worklist", "update_quote", "delete_quote"],
+    "terminology-mcp": ["list_schemes", "get_term_collections", "validate_term", "propose_term"],
+    "zotero-mcp": ["zotero_search_collections", "zotero_get_collection_items", "zotero_set_item_collections"]
+  },
   "mentioned": {
     "corpus-mcp": ["request_open_book"]
   }

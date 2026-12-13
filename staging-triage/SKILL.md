@@ -1,6 +1,6 @@
 ---
 name: staging-triage
-description: Inspect books in Zotero's Corpus MCP/Staging collection (especially corpus-mcp:needs-review) or works flagged cannot_cite on a shelf or topic, verify bibliographic metadata directly against each e-book's own title page and copyright page through the Authoring Portal MCP servers (holdings, corpus, zotero), and apply approved Zotero updates, filings, and pin_citekey calls after one checkpoint. Never moves items out of staging, deletes Zotero items, or replaces pinned citekeys. Use whenever the session has the portal's tools (names ending in find_work, read_book, zotero_search_items, zotero_update_item, pin_citekey) and the person asks to triage or clear Zotero staging, review corpus-mcp:needs-review items, fix book metadata, or make uncatalogued/cannot_cite books on a shelf citable. For finding which books on a topic are missing or cannot be cited, use reading-gaps.
+description: Inspect books in Zotero's Corpus MCP/Staging collection or works flagged cannot_cite on a shelf or topic, verify metadata against each e-book's title and copyright pages through the Authoring Portal MCP servers (holdings, corpus, zotero), using authoring-ext beside authoring when attached. Lists the exact staging collection (zotero_search_collections, zotero_get_collection_items) when authoring-ext is present, applies approved Zotero updates, filings, and pin_citekey calls after one checkpoint, and removes verified clean items from staging (zotero_set_item_collections) only on explicit approval. Never deletes Zotero items or replaces pinned citekeys. Use whenever the session has the portal's tools (find_work, read_book, zotero_search_items, zotero_update_item, pin_citekey) and the person asks to triage Zotero staging, review needs-review items, fix book metadata, or make books citable. For topic gaps, use reading-gaps.
 ---
 
 # Staging triage
@@ -9,20 +9,26 @@ The article skills file newly cited e-books into `Corpus MCP/Staging` as Calibre
 complete with split surnames, marketing blurbs in titles, missing ISBNs, or editors filed as
 authors—so those problems are never hidden. Checking a batch of staged or uncatalogued books by
 hand means opening each file's title and copyright pages. You do that reading, compare what the
-book itself prints against Zotero and Corpus, and propose clean metadata and citekey fixes behind
-one checkpoint. Moving reviewed items out of staging stays the owner's step.
+book itself prints against Zotero and Corpus, and propose clean metadata, citekey, and optional
+promotion actions behind one checkpoint.
 
 Read [library.md](library.md) first: the tools, the three kinds of holding, keys, and
-`cannot_cite`. This skill also uses `cite_passage`, `pin_citekey`, and the zotero tools
+`cannot_cite`. This skill also uses `cite_passage`, `pin_citekey`, and the base zotero tools
 (`zotero_search_items`, `zotero_get_item_metadata`, `zotero_add_item`, `zotero_update_item`,
-`zotero_write_capabilities`). Tool names carry a prefix that changes between sessions; find a
-tool by the end of its name.
+`zotero_write_capabilities`), and works best with the `authoring-ext` portal connected beside
+`authoring` for `zotero_search_collections`, `zotero_get_collection_items`, and
+`zotero_set_item_collections`. If `authoring-ext` is not attached, fall back to
+`zotero_search_items` for `"corpus-mcp:needs-review"`, note that untagged items in the staging
+collection were not enumerated, and leave moving items out of staging to the owner. Tool names
+carry a prefix that changes between sessions; find a tool by the end of its name.
 
 ## Rules
 
-- **Never** move items out of `Corpus MCP/Staging`, delete Zotero items, or replace an already
-  pinned citekey (`pin_citekey` with `replace`). Moving an item out of staging is the owner's
-  final review step.
+- **Never** delete Zotero items or replace an already pinned citekey (`pin_citekey` with
+  `replace`).
+- **Never** move items out of `Corpus MCP/Staging` unless the owner explicitly approves
+  promotion at the checkpoint (and only for items that are verified clean, `matched`, and have
+  no unresolved issues).
 - **Never** fill in bibliographic fields from general knowledge. Every proposed change must
   come from the e-book's own title page, copyright/colophon page, `cite_passage`, or
   `zotero_get_item_metadata`. If the book file omits a publisher, year, or ISBN, say so.
@@ -39,21 +45,29 @@ Read switches from the arguments as `name=value`; anything else is the request.
 |---|---|---|
 | `mode` | `fix` | `fix`: inspect, then ask once before applying approved Zotero/pin updates. `report`: strictly read-only triage checklist |
 | `limit` | `12` | maximum books to inspect in one pass |
-| `staging` | `Corpus MCP/Staging` | Zotero staging collection path for newly filed books |
+| `staging` | `Corpus MCP/Staging` | Zotero staging collection path (`Parent/Child`) |
+| `promote` | `ask` | `ask`: offer `zotero_set_item_collections` removal from `staging` for verified clean items at the checkpoint (when `authoring-ext` is attached). `no`: never propose moving items out of staging |
 
 ## 1. Collect the batch
 
 Choose the source from the request:
 
 - **Staging review** (default when asked to triage staging or `needs-review` items):
-  `zotero_search_items` for `"corpus-mcp:needs-review"` (or `"corpus-mcp"`, or specific titles
-  and authors the owner names). Read any loose-match fallback note at the top of the result so
-  unrelated items are not included. For each item, call `zotero_get_item_metadata`
-  (`format: "json"`). To pair it with `holdings.text` (`book_id`) and `cannot_cite`, call
-  `find_work` with `key` set to `calibre:<uuid>` (normalising any `Calibre UUID: <uuid>` line
-  in `extra` to the `calibre:` prefix documented in [library.md](library.md#keys)) or
-  `zotero:<library>/<item>`, falling back to a title/author `query` only if neither key
-  matches.
+  - **When `zotero_search_collections` and `zotero_get_collection_items` are available**
+    (`authoring-ext`): call `zotero_search_collections` with the leaf name of `staging` (e.g.
+    `"Staging"`), confirm the match whose parent is `"Corpus MCP"` (or the parent named in
+    `staging`), and call `zotero_get_collection_items` with `collection_key`,
+    `detail: "summary"`, `limit`, and `offset` as needed. This enumerates every item in the
+    staging collection, whether tagged `corpus-mcp:needs-review` or not.
+  - **Fallback (base portal only)**: call `zotero_search_items` for `"corpus-mcp:needs-review"`
+    (or `"corpus-mcp"`, or specific titles and authors the owner names), reading any loose-match
+    fallback note at the top of the result so unrelated items are not included, and note in the
+    report that untagged items in `staging` could not be listed without `authoring-ext`.
+  - For each item in the batch, call `zotero_get_item_metadata` (`format: "json"`). To pair it
+    with `holdings.text` (`book_id`) and `cannot_cite`, call `find_work` with `key` set to
+    `calibre:<uuid>` (normalising any `Calibre UUID: <uuid>` line in `extra` to the `calibre:`
+    prefix documented in [library.md](library.md#keys)) or `zotero:<library>/<item>`, falling
+    back to a title/author `query` only if neither key matches.
 - **Shelf or topic readiness** (when asked to make a shelf, topic, or `reading-gaps` list
   citable): use `list_shelves` and `list_books` (with `shelf`), or `search_corpus` for a topic,
   then `find_work` on the works to gather those with `cannot_cite` (`not_in_zotero`,
@@ -98,15 +112,16 @@ human decision** so the owner supplies the citekey).
 Sort the batch into four clear groups:
 
 - **Ready to promote** — metadata matches the title/copyright page, `Calibre UUID:` is in
-  place, and citekey is `matched` (or only needs `pin_citekey`). The owner can move it out of
-  staging as-is.
+  place, and citekey is `matched` (or only needs `pin_citekey`). Clean to remove from
+  `staging`.
 - **Fixable metadata or linkage** — concrete field diffs proven from the title/copyright page,
   missing `Calibre UUID:`, or `no_citekey` on a book with text (`cite_passage`'s
   `proposed_citekey` → `zotero_update_item` with `fields: {citation_key: …}` → `pin_citekey`).
+  Once fixed and `matched`, also eligible for promotion if the owner approves.
 - **Uncatalogued (`not_in_zotero`)** — check first with `zotero_search_items` (in case Corpus's
   30-minute mirror is stale), then plan `cite_passage` → `zotero_add_item` into `staging` →
   `zotero_update_item` (if title-page corrections, `citation_key`, or `Calibre UUID:` are
-  needed) → `pin_citekey`.
+  needed) → `pin_citekey`. Leave newly filed items in `staging` until reviewed.
 - **Needs human decision** — `ambiguous_edition` (candidates listed), `no_citekey` with no
   `holdings.text`, missing/unreadable copyright page, or a citekey conflict with an existing
   pin.
@@ -117,7 +132,8 @@ If `mode=report`, or if no writes are needed, deliver the triage checklist and s
 
 Otherwise ask once, in a message complete in itself:
 
-1. **Batch summary**: total books inspected, and counts in each of the four groups.
+1. **Batch summary**: total books inspected (out of collection total when known), and counts in
+   each of the four groups.
 2. **Proposed Zotero updates** (`zotero_update_item`): numbered by book, showing each field
    change (`current → from title/copyright page, file_page N`), any `proposed_citekey` from
    `cite_passage` to set via `fields: {citation_key: …}` and pin, any `Calibre UUID:` line to
@@ -125,11 +141,16 @@ Otherwise ask once, in a message complete in itself:
    finding on that book is fixed.
 3. **Proposed new filings** (`zotero_add_item` into `staging` + `pin_citekey`): book,
    `proposed_citekey`, and any title-page metadata corrections.
-4. **Items needing human action**: books ready to move out of staging (reminding that you will
-   not move them) and any `ambiguous_edition`, textless `no_citekey`, or unreadable front
-   matter.
-5. **How to answer** ("all", "all except 3", "pin only", "keep needs-review tags", "report
-   only") and **that nothing has been changed yet**.
+4. **Optional staging promotions** (`zotero_set_item_collections`, only when `promote=ask` and
+   `authoring-ext` is attached): list the clean, verified items (already ready, or clean once
+   their updates above succeed) that can be removed from `staging` (`remove_from: [staging]`,
+   plus optional `add_to` if the owner names a destination collection). State clearly that
+   items stay in `staging` unless the owner opts in to promoting them.
+5. **Items needing human action**: any `ambiguous_edition`, textless `no_citekey`, or
+   unreadable front matter (plus ready-to-promote items if `promote=no` or `authoring-ext` is
+   absent).
+6. **How to answer** ("all updates, no promotions", "all updates and promote ready items",
+   "all except 3", "pin only", "report only") and **that nothing has been changed yet**.
 
 ## 5. Apply approved writes
 
@@ -147,14 +168,20 @@ Otherwise ask once, in a message complete in itself:
   dropped).
 - For each updated or filed book without a matched pin: call `pin_citekey` with the item's key
   (or `proposed_citekey` once set on the item) and verify `zotero_state` is `matched`. If
-  `zotero_note` reports a remaining mismatch, fix it or report it plainly.
+  `zotero_note` reports a remaining mismatch, fix it or report it plainly—and do **not**
+  promote that item.
+- For each **explicitly approved promotion** (only when `zotero_set_item_collections` is
+  available and every update + `pin_citekey` check on that item succeeded with `matched`): call
+  `zotero_set_item_collections` with `item_keys`, `remove_from: [staging]` (and `add_to` only
+  if the owner named a destination collection).
 
 ## 6. Hand over
 
-- **Ready for the owner to move out of staging**: each clean, `matched` item (title, citekey,
-  Zotero key)
+- **Promoted out of staging** (when approved): each item moved via
+  `zotero_set_item_collections`, with title, citekey, and Zotero key
+- **Ready for the owner to move out of staging** (when left in staging): each clean, `matched`
+  item
 - **Changes applied**: exact metadata updates, filings, and `pin_citekey` states
 - **Still waiting on the owner**: `ambiguous_edition` choices, unreadable copyright pages,
   citekey conflicts, and any remaining items beyond `limit`
-- **No destructive actions taken**: confirm nothing was deleted, moved out of staging, or
-  re-pinned with `replace`
+- **No destructive actions taken**: confirm nothing was deleted or re-pinned with `replace`

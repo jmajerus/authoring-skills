@@ -58,15 +58,17 @@ The agent drafts or adapts a finished piece from the library, with verified quot
 
 ## Curating the library
 
-For keeping the quote store, Zotero staging, and concept thesaurus in shape. `concept-audit` only reads;
-`quote-audit` and `staging-triage` inspect first, ask once, and never delete items, move books out of
-staging, or replace pinned citekeys.
+For keeping the quote store, Zotero staging, and concept thesaurus in shape. All three work best with the
+`authoring-ext` portal connected beside `authoring` (and fall back cleanly to the base portal when it isn't).
+`concept-audit` is read-only by default (with opt-in `propose_term` behind a checkpoint); `quote-audit` and
+`staging-triage` inspect first, ask once, and never delete Zotero items, replace pinned citekeys, or delete
+quotes / promote staged books without explicit approval.
 
 | Skill | The owner asks | It hands back |
 |---|---|---|
-| [quote-audit](quote-audit/SKILL.md) | Audit the saved quotes for this book, concept, or project | Transcribed/flagged quotes checked against e-book text, fragments to extend, page offsets, duplicates to delete, and unmatched tags; applies approved extensions and fix proposals |
-| [staging-triage](staging-triage/SKILL.md) | Triage Zotero staging, or make this shelf citable | Metadata verified against each e-book's title and copyright pages, linkage fixes, and `pin_citekey` updates after approval; leaves moving items out of staging to the owner |
-| [concept-audit](concept-audit/SKILL.md) | Review the health of this concept set or scheme | Drifted definitions, asymmetric or missing links, empty or overloaded concepts, overlaps, and recurring non-concept tags; read-only |
+| [quote-audit](quote-audit/SKILL.md) | Audit the saved quotes for this book, concept, project, or worklist queue | Transcribed/flagged quotes checked against e-book text, fragments to extend, PDF page offsets (`pin_page_labels`), duplicates (`delete_quote` for approved agent-saved copies), and tag debt (`update_quote`); applies approved writes behind one checkpoint |
+| [staging-triage](staging-triage/SKILL.md) | Triage Zotero staging, or make this shelf citable | Exact `Corpus MCP/Staging` enumeration (`zotero_search_collections` + `zotero_get_collection_items`), metadata verified against each e-book's title and copyright pages, linkage fixes, `pin_citekey` updates, and opt-in promotion out of staging (`zotero_set_item_collections`) after approval |
+| [concept-audit](concept-audit/SKILL.md) | Review the health of this concept set or scheme | Drifted definitions, asymmetric or missing links, empty or overloaded concepts, overlaps, retired terms (`validate_term`), unresolved quote tags (`worklist`), and Calibre tag alignment (`vocabulary_report`); read-only by default, with opt-in `propose_term` |
 
 [shared/library.md](shared/library.md) is what every research, curation, and writing skill here has in common: the tools, the three kinds of holding,
 keys, page numbers, and how much of a passage to save. Each skill folder reaches it through a `library.md` symlink.
