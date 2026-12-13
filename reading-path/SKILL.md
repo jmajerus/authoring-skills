@@ -23,9 +23,10 @@ different fields.
 
 Widen the topic to the library's own vocabulary:
 - `list_concepts` with the topic as `query`.
-- For matching concepts, `get_concept` and `get_graph` (`depth: 1`) to capture broader framing
-  concepts, narrower sub-questions, related angles, and **opposite** concepts (your best source of
-  Stage 3 counter-readings).
+- For each matching concept, call `get_concept` and `get_graph` (with `around` set to that
+  concept's `scheme:slug` key and `depth: 1`) to capture broader framing concepts, narrower
+  sub-questions, related angles, and **opposite** concepts (your best source of Stage 3
+  counter-readings).
 - `list_shelves` to see which disciplines in the library might hold different perspectives on the
   same question.
 

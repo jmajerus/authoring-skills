@@ -65,8 +65,9 @@ Note:
 - how many quotes are already saved, their verification standing (`verified` vs. `transcribed`), and
   any flags (`ocr_suspect`, `no_locator`)
 - which concepts and tags the owner attached to this book's passages
-- for the two or three most frequent concepts, call `get_concept` (and `get_term` or `get_graph`
-  when the concept's neighbourhood clarifies how the book sits in the owner's map)
+- for the two or three most frequent concepts, call `get_concept` (and `get_term`, or `get_graph`
+  with `around` set to that concept's `scheme:slug` key and `depth: 1`, when the concept's
+  neighbourhood clarifies how the book sits in the owner's map)
 
 ## 4. Place the book in the library
 

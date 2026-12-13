@@ -35,9 +35,10 @@ A review essay works best with **two to four books** (two or three is usually sh
   whether to keep it in the reviewed set or treat it as a secondary comparison. A book with neither
   text nor quotes cannot be reviewed.
 - **When the person names one book and a question (or a topic for a review essay):** use
-  `search_corpus`, `search_quotes`, and `get_concept` / `get_graph` (especially `opposite` and
-  `related` concepts) to propose two to four held books whose arguments genuinely collide or
-  complement one another. Confirm the set before reading deeply.
+  `search_corpus`, `search_quotes`, and `list_concepts` followed by `get_concept` / `get_graph`
+  (with `around` set to each matching concept's `scheme:slug` key and `depth: 1`, especially for
+  `opposite` and `related` concepts) to propose two to four held books whose arguments genuinely
+  collide or complement one another. Confirm the set before reading deeply.
 
 ## 2. Plan a shared reading budget across the books
 

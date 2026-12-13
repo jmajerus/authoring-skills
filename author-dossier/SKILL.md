@@ -34,6 +34,10 @@ works about them.
 
 ## 2. Find works *about* or engaging the author
 
+- `find_work` with `query` set to the author's full name (and surname alone if distinctive) to
+  catch secondary works and biographies whose titles name the thinker — including catalogue-only
+  books with neither e-book text nor quotes. Drop works *by* the author already listed in step 1
+  and merge the rest into the inventory of works *about* them.
 - `search_corpus` across the library (no `author` filter) for the author's full name, `limit: 20`.
   If the surname is distinctive, a second search pairing the surname with one or two of the
   author's main topics (`advanced: true` with `OR` / `NEAR`) catches books that use surname only.
@@ -48,8 +52,9 @@ Inspect the concepts and tags attached to every saved quote by or about the auth
 - Call `list_concepts` with the author's surname or eponymous term (if any) to see whether the
   thesaurus has a concept or school named for them.
 - Call `get_concept` on the three to five concepts most frequently attached to this author's quotes
-  (and `get_graph` with `depth: 1` on the top one or two when their `opposite` or `related` links
-  reveal who else in the library occupies the same territory).
+  (and `get_graph` with `around` set to each concept's `scheme:slug` key and `depth: 1` on the top
+  one or two when their `opposite` or `related` links reveal who else in the library occupies the
+  same territory).
 
 ## 4. Read in context
 
