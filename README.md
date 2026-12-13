@@ -101,17 +101,17 @@ and two portal-article essays with their iasp-mcp renders. `node --test` runs th
 the fixtures in [tests/fixtures/revision](tests/fixtures/revision) and compare-prepared over [tests/fixtures/prepare](tests/fixtures/prepare) with each parser, and checks that every skill folder has a
 well-formed `SKILL.md` whose links resolve.
 
-[tools-used.json](tools-used.json) lists the MCP tools the skills name, by service, in three sections. The suite's
+[tools-used.json](tools-used.json) lists the MCP tools the skills name, by service, in two sections. The suite's
 ops server (authoring-ops-mcp) reads it and reports when a service stops listing one. When a skill starts or stops
 calling a tool, change the list in the same commit; `node --test` checks that every tool listed is named in a skill,
-and that no tool is in two sections.
+and that no tool is in both sections. Which portal exposes each tool (`authoring` vs. `authoring-ext`) belongs to
+authoring-ops-mcp's suite config, not this file.
 
-- `core`: tools the skills call through the base skills portal (`authoring`), which must have each one.
-- `extended`: tools called only by skills that use another portal added beside it (such as `authoring-ext`). Ops
-  watches them for renames and checks that some portal lists them, without forcing them into `authoring`; it shows
-  such a skill with the portal it needs.
+- `used`: tools the skills call. Ops checks that each service lists them and that some portal exposes them, and
+  derives any extra portal a skill needs (such as `authoring-ext`) from its suite config.
 - `mentioned`: tools the skills' text names but no skill calls (one a skill tells the owner to use, such as
-  `request_open_book`). Ops watches them for renames, with no portal requirement.
+  `request_open_book`, or warns against calling unfiltered, such as `status`). Ops watches them for renames, with no
+  portal requirement.
 
 [skill-groups.json](skill-groups.json) puts the skills in named groups, in the order the ops server's skills page and
 its `list_skills` show them. A new skill goes in a group in the same commit; `node --test` fails on a skill in no

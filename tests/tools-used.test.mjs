@@ -10,14 +10,13 @@ import path from "node:path";
 import { test } from "node:test";
 
 const ROOT = path.join(import.meta.dirname, "..");
-// Three sections, each by service. core: tools the skills call through the skills' portal (authoring), which must
-// have each one. extended: tools called only by skills that use another portal added beside it (such as
-// authoring-ext); the ops server checks that some portal lists them, without forcing them into authoring.
-// mentioned: tools the skills' text names but no skill calls (one a skill tells the owner to use), watched for
-// renames with no portal requirement. A tool is in one section only.
-const SECTIONS = ["core", "extended", "mentioned"];
+// Two sections, each by service. used: tools the skills call (the ops server checks that each service lists them
+// and that some portal exposes them, and derives any extra portal a skill needs from its suite config).
+// mentioned: tools the skills' text names but no skill calls (one a skill tells the owner to use, or warns against),
+// watched for renames with no portal requirement. A tool is in one section only.
+const SECTIONS = ["used", "mentioned"];
 const file = JSON.parse(fs.readFileSync(path.join(ROOT, "tools-used.json"), "utf8"));
-const { core = {} } = file;
+const { used = {} } = file;
 
 const skills = fs.readdirSync(ROOT).filter((d) => fs.existsSync(path.join(ROOT, d, "SKILL.md")));
 // A skill's text is its SKILL.md and the Markdown beside it (a symlink to a shared file is read through).
@@ -25,9 +24,9 @@ const text = skills.flatMap((skill) => fs.readdirSync(path.join(ROOT, skill)).fi
   .map((f) => fs.readFileSync(path.join(ROOT, skill, f), "utf8"))).join("\n");
 const named = new Set([...text.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]));
 
-test("tools-used.json has the sections core, extended, and mentioned, and nothing else", () => {
-  assert.deepEqual(Object.keys(file).filter((k) => !SECTIONS.includes(k)), [], "tools-used.json's keys are core, extended, and mentioned");
-  assert.ok(Object.keys(core).length > 0, "core names no service");
+test("tools-used.json has the sections used and mentioned, and nothing else", () => {
+  assert.deepEqual(Object.keys(file).filter((k) => !SECTIONS.includes(k)), [], "tools-used.json's keys are used and mentioned");
+  assert.ok(Object.keys(used).length > 0, "used names no service");
 });
 
 for (const section of SECTIONS) {
