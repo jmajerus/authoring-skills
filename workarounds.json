@@ -36,10 +36,10 @@
       "id": "search-corpus-shelf-and-total",
       "service": "corpus-mcp",
       "tools": ["search_corpus"],
-      "problem": "A search_corpus result doesn't say which shelves each hit's book is on, and its count is only the number returned, with no total.",
-      "workaround": "To learn whether a shelf has the topic, the skills search again with shelf set, and read a count equal to limit as \"there may be more\".",
+      "problem": "A search_corpus result doesn't say which shelves each hit's book is on, and its count is only the number returned, with no total; since duplicate files are dropped after fetching limit*4 rows, a count below limit doesn't mean there are no more.",
+      "workaround": "To learn whether a shelf has the topic, the skills search again with shelf set, read a count equal to limit as \"there may be more\", and search again with a higher limit or a narrower filter before saying the library has nothing more.",
       "wanted": "Each hit names its book's shelves, and the result says whether the limit cut any off (has_more, with an offset to page on) or how many passages matched in all.",
-      "cost": ["extra-call", "judgment"],
+      "cost": ["extra-call", "judgment", "silent-miss"],
       "in": ["shared/library.md"],
       "issue": "https://github.com/jmajerus/corpus-mcp/issues/66"
     }
