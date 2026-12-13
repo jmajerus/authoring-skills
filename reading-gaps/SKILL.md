@@ -98,7 +98,8 @@ runs from cheapest to dearest:
 
 For each item, the work, the evidence, and the step that would close the gap. When a free copy
 was found, that step is getting it: give its `book` id and catalogue, and say the owner can
-request it on corpus-mcp's Open books page or by asking for it. Do not request it yourself.
+request it on corpus-mcp's Open books page, or by asking in a session that has the authoring-ext
+portal (where `request_open_book` is). Do not request it yourself.
 
 Keep to what the library shows. If the person asks what else they should read, you may add a
 short list from general knowledge, under a heading that says so, and without claiming any
