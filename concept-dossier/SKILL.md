@@ -1,6 +1,6 @@
 ---
 name: concept-dossier
-description: Trace one idea through the owner's library and hand back a dossier, through the Authoring Portal MCP servers (quote, terminology, corpus, holdings). Starts from the concept as the owner's thesaurus defines it, follows its broader, narrower, related, and opposite concepts, gathers the quotes under each and the e-book passages that treat it, and sets out how the authors define it and where they part company. Read-only. Use this whenever the session has the portal's tools (names ending in get_concept, get_graph, search_quotes, search_corpus) and the person asks to trace, map, or follow an idea, theme, or concept through their books, asks how their authors define or use a term, asks what connects two ideas, or wants a literature review of their own shelves on one concept. For a quick "what do I have on X", source-survey is lighter; for the opposing case to a claim, counter-reading.
+description: Trace one idea through the owner's library and hand back a dossier, through the Authoring Portal MCP servers (quote, terminology, corpus, papers, holdings). Starts from the concept as the owner's thesaurus defines it, follows its broader, narrower, related, and opposite concepts, gathers the quotes under each and the e-book and indexed paper passages that treat it, and sets out how the authors define it and where they part company. Read-only. Use this whenever the session has the portal's tools (names ending in get_concept, get_graph, search_quotes, search_corpus, search_papers, read_paper) and the person asks to trace, map, or follow an idea, theme, or concept through their books or papers, asks how their authors define or use a term, asks what connects two ideas, or wants a literature review of their own shelves on one concept. For a quick "what do I have on X", source-survey is lighter; for the opposing case to a claim, counter-reading.
 ---
 
 # Concept dossier
@@ -50,12 +50,12 @@ As you read, note for each quote: the work and its year, what it says the idea *
 says causes it or follows from it, and its other tags. A quote tagged with this concept and
 one of its neighbours is where the owner joined the two.
 
-## 4. The e-books
+## 4. The e-books and papers
 
-The quote store mostly holds paper books. `search_corpus` for the concept's label and each
-alternative label, `limit: 20`, to find what the e-books add. For the three to five books
-that treat the idea most fully, `read_book` around the best hit. These passages are read and
-not saved; label them so.
+The quote store mostly holds paper books. `search_corpus` and `search_papers` for the concept's
+label and each alternative label, `limit: 20`, to find what e-books and indexed papers add. For
+the three to five works that treat the idea most fully, `read_book` or `read_paper` around the
+best hit. These passages are read and not saved; label them so.
 
 ## 5. The dossier
 

@@ -1,7 +1,7 @@
 # authoring-skills
 
-The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's six servers
-(holdings, corpus, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
+The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's servers
+(holdings, corpus, papers, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
 
 ## Researching the library
 
@@ -11,6 +11,7 @@ Explores your shelves before or while you write. All but `quote-harvest` are str
 |---|---|---|
 | [source-survey](source-survey/SKILL.md) | What do I have on this topic? | Works by what can be done with them, the strongest passages, and thin spots |
 | [book-brief](book-brief/SKILL.md) | Give me a brief or chapter map of this book | Thesis, chapter-by-chapter map with reading scope, key passages, already-saved quotes, and neighbouring works in the library |
+| [paper-brief](paper-brief/SKILL.md) | Give me a brief of this paper (or compare 2–3 papers) | Question, thesis, method, section map with reading scope, visually checked tables/figures (`render_page`), key findings and limitations, saved quotes, and neighbouring papers and books |
 | [author-dossier](author-dossier/SKILL.md) | What do I have by and about this thinker? | Chronological inventory of works by and about them, recurring concepts, shifts across works, interlocutors, and coverage gaps |
 | [concept-dossier](concept-dossier/SKILL.md) | Trace this idea through my books | The concept's neighbours and opposites, what the authors say it is, and where they differ |
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
@@ -51,7 +52,7 @@ The agent drafts or adapts a finished piece from the library, with verified quot
 
 | Skill | For |
 |---|---|
-| [portal-article](portal-article/SKILL.md) | A standalone essay through all six servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
+| [portal-article](portal-article/SKILL.md) | A standalone essay through all seven servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
 | [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
 | [review-essay](review-essay/SKILL.md) | A comparative review essay putting two to four books in dialogue around a shared question, rendered by iasp-mcp like portal-article |
 | [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
@@ -121,7 +122,7 @@ group, in two, or a group naming a skill with no folder.
 
 See [INSTALLING.md](INSTALLING.md) for Claude Code, Codex, GitHub Copilot,
 Kilo Code, Cline, and ZCode, including the MCP and local tool prerequisites.
-The author's private Authoring MCP Portal exposes all six servers through one
+The author's private Authoring MCP Portal exposes all seven servers through one
 connection; access requires explicit authorization. You can deploy your own
 portal subject to the applicable project licenses.
 

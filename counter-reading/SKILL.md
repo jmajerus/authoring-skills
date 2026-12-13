@@ -1,6 +1,6 @@
 ---
 name: counter-reading
-description: Find the case against a claim in the owner's own library, through the Authoring Portal MCP servers (quote, terminology, corpus, holdings). Takes a thesis, an argument, or a draft, works out what would contradict or qualify it, follows the opposite links in the owner's thesaurus, searches the e-books for the opposing vocabulary, reads each passage in context, and reports who disagrees, who only qualifies, and whether the library holds any opposition at all. Read-only. Use this whenever the session has the portal's tools (names ending in get_concept, search_quotes, search_corpus, read_book) and the person asks who disagrees, for counterarguments, objections, the other side, a devil's advocate, a steelman, or to stress-test or pressure-test a thesis or draft against their books. For the full picture of one idea, use concept-dossier.
+description: Find the case against a claim in the owner's own library, through the Authoring Portal MCP servers (quote, terminology, corpus, papers, holdings). Takes a thesis, an argument, or a draft, works out what would contradict or qualify it, follows the opposite links in the owner's thesaurus, searches the e-books and indexed papers for the opposing vocabulary, reads each passage in context, and reports who disagrees, who only qualifies, and whether the library holds any opposition at all. Read-only. Use this whenever the session has the portal's tools (names ending in get_concept, search_quotes, search_corpus, read_book, search_papers, read_paper) and the person asks who disagrees, for counterarguments, objections, the other side, a devil's advocate, a steelman, or to stress-test or pressure-test a thesis or draft against their books or papers. For the full picture of one idea, use concept-dossier.
 ---
 
 # Counter-reading
@@ -42,7 +42,8 @@ These sentences give you the words to search for.
 
 ## 3. Through the text
 
-`search_corpus` for the vocabulary of each opposing sentence. Three things help:
+`search_corpus` and `search_papers` for the vocabulary of each opposing sentence. Three things
+help:
 
 - `advanced: true` with `NEAR(blame accountability, 12)` finds the two ideas in one breath.
 - Search with `shelf` set to shelves away from the claim's home, which is the shelf most of
@@ -54,7 +55,7 @@ These sentences give you the words to search for.
 
 ## 4. Read each one in context
 
-`read_book` a page either side of every candidate. This step decides everything, because
+`read_book` or `read_paper` a page either side of every candidate. This step decides everything, because
 authors state a view in order to reject it, and a snippet cannot tell you which they are
 doing. You may set a candidate aside on its snippet only when the word is plainly used in
 another sense; a snippet that looks as if it agrees with the claim is still read, and any

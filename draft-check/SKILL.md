@@ -1,6 +1,6 @@
 ---
 name: draft-check
-description: Check the quotations and citations in a draft the person wrote themselves against their own library, through the Authoring Portal MCP servers (holdings, corpus, quote, iasp). Compares every quoted passage word for word with the saved quote or the e-book's text, checks each citation's work and page, and reports what matches, what differs, and what cannot be checked. Read-only: it never edits the draft or the library. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes, validate_markdown) and the person asks to check, verify, fact-check, or proof the quotes, sources, attributions, or references in an article, essay, chapter, or post, including a draft with no quote markers and no citekeys. For a draft made by cited-article, that skill's own Verify step also checks the bibliography.
+description: Check the quotations and citations in a draft the person wrote themselves against their own library, through the Authoring Portal MCP servers (holdings, corpus, papers, quote, iasp). Compares every quoted passage word for word with the saved quote, e-book text, or indexed paper PDF, checks each citation's work and page, and reports what matches, what differs, and what cannot be checked. Read-only: it never edits the draft or the library. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, read_paper, search_quotes, validate_markdown) and the person asks to check, verify, fact-check, or proof the quotes, sources, attributions, or references in an article, essay, chapter, or post, including a draft with no quote markers and no citekeys. For a draft made by cited-article, that skill's own Verify step also checks the bibliography.
 ---
 
 # Draft check
@@ -54,10 +54,16 @@ quotation, in double quotes. If that finds nothing, try a run from another part 
 wrong word in the draft defeats a phrase search, and the wrong word may be in your first run.
 Add `author` or `work` when the draft names one.
 
-**The e-book.** If the store has nothing, find the work with `find_work` (the title or author
-the draft gives). If it has `holdings.text`, `search_corpus` with `book_id` and the same short
-runs, then `read_book` at the hit's `file_page`, with the page before or after when the passage
-runs across a page break.
+**The e-book or indexed paper.** If the store has nothing, find the work with `find_work` (the
+title or author the draft gives). Check `holdings.text` (and `holdings.text.also` for a
+dual-held work that has both a Calibre copy and an indexed paper):
+- For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and the same
+  short runs, then `read_book` at the hit's `file_page`, with the page before or after when the
+  passage runs across a page break.
+- For an indexed paper (the `service === "papers-mcp"` entry in `holdings.text` or
+  `holdings.text.also`), pass that entry's `paper` key to `search_papers` with the same short
+  runs, then `read_paper` at the hit's `file_page` (checking `get_paper_outline` and, if
+  needed, `render_page` to confirm printed page labels or damaged PDF text).
 
 Then compare word for word, and give one verdict:
 

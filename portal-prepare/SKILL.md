@@ -1,6 +1,6 @@
 ---
 name: portal-prepare
-description: Prepare a draft the person wrote themselves for the Authoring Portal (holdings, corpus, quote, terminology, zotero, iasp) without altering their prose. Matches unmarked quotations to saved quotes or e-book text, saves newly verified citations, inserts quote markers, Pandoc citekeys, and provenance footnotes, files uncatalogued books to Zotero staging, wraps the piece in IASP markup (proposing optional notes at the checkpoint), checks prose preservation with a local script, validates with iasp-mcp, and renders to HTML, Markdown, Ghost, PDF, and EPUB. Use whenever the session has the portal's tools (names ending in find_work, search_corpus, add_quote, cite_quote, validate_markdown, render_document) and the person asks to prepare, wire, mark up, format, or render a draft they wrote, or to save its quotes and build the publication copies. For an essay the agent drafts, use portal-article; for a read-only check only, draft-check; for local Pandoc without IASP, cited-article.
+description: Prepare a draft the person wrote themselves for the Authoring Portal (holdings, corpus, papers, quote, terminology, zotero, iasp) without altering their prose. Matches unmarked quotes to saved quotes, e-book text, or indexed paper PDFs, saves newly verified citations, inserts quote markers, Pandoc citekeys, and provenance footnotes, files uncatalogued books to Zotero staging, wraps the piece in IASP markup (proposing optional notes at the checkpoint), checks prose preservation with a local script, validates with iasp-mcp, and renders to HTML, Markdown, Ghost, PDF, and EPUB. Use whenever the session has the portal's tools (find_work, search_corpus, search_papers, add_quote, cite_quote, validate_markdown, render_document) and the person asks to prepare, wire, mark up, format, or render a draft they wrote, or save its quotes and build publication copies. For an agent-drafted essay, use portal-article; for a read-only check only, draft-check; for local Pandoc without IASP, cited-article.
 ---
 
 # Portal prepare
@@ -79,11 +79,16 @@ Nothing is saved or filed in this step.
      own, reuse its id (whole or as an excerpt). If a saved quote is a fragment of the passage
      needed, plan to extend it with `add_quote` (`extends`), per
      [library.md](library.md#how-much-to-save).
-  2. Otherwise `find_work` for the source. If it has `holdings.text`, `search_corpus` with
-     `book_id` and short runs, then `read_book` a page either side to confirm sentence
-     boundaries, `file_page`, `page_label` or `section`, and any printed-page offset (using
-     `get_book_outline` or the contents pages as in [book-review](../book-review/SKILL.md)
-     step 1).
+  2. Otherwise `find_work` for the source. Check `holdings.text` (and `holdings.text.also` for a
+     dual-held work with both a Calibre copy and an indexed paper):
+     - For a Calibre e-book (`holdings.text.book_id`), `search_corpus` with `book_id` and short
+       runs, then `read_book` a page either side to confirm sentence boundaries, `file_page`,
+       `page_label` or `section`, and any printed-page offset (using `get_book_outline` or the
+       contents pages as in [book-review](../book-review/SKILL.md) step 1).
+     - For an indexed paper (the `service === "papers-mcp"` entry in `holdings.text` or
+       `holdings.text.also`), pass that entry's `paper` key to `search_papers` with short runs,
+       then `read_paper` a page either side, checking `get_paper_outline` (and `render_page` if
+       needed) to confirm printed page labels.
   3. Classify each quotation:
      - **Reuse** — already in the quote store (matches or clean excerpt)
      - **Save new** — matches e-book text; plan the complete-thought passage to save as a
@@ -135,21 +140,25 @@ For each approved new quotation (and any approved fragment extension), follow
 [portal-article](../portal-article/SKILL.md) step 4 and [book-review](../book-review/SKILL.md)
 step 6:
 
-- `add_quote` with `work` = book id, `text` = the complete-thought passage from `read_book`,
-  `file_page` = the file page, `tags` = `["project:<project>", <matched concept labels>]`,
-  `comment` = a public-safe line on what the passage does in the author's argument and in the
-  piece, and `request_id` = `<project>-<n>` (or `extends` = fragment id when extending an
-  agent-saved fragment).
+- `add_quote` with `work` = book id (for a Calibre e-book) or the work's Zotero key / citekey
+  (for an indexed paper), `text` = the complete-thought passage from `read_book` or
+  `read_paper`, `file_page` = the file page, `tags` = `["project:<project>", <matched concept
+  labels>]`, `comment` = a public-safe line on what the passage does in the author's argument
+  and in the piece, and `request_id` = `<project>-<n>` (or `extends` = fragment id when
+  extending an agent-saved fragment).
 - Call `propose_quote_fix` for any printed-page offset or edited-volume `chapter_author`
   approved at step 3.
 - Call `cite_quote` for every quote (reused and new) and keep its `quote`, `citekey`,
   `locator_text`, `position`, and `warnings`.
-- Call `cite_passage` once per new book to be filed.
+- Call `cite_passage` once per new Calibre book to be filed (and on papers when confirming CSL
+  locators).
 
 ## 5. File and pin the books
 
-Skip if `file=off`. Otherwise follow [portal-article](../portal-article/SKILL.md) step 5 for
-each cited book where `book.zotero` is null:
+Skip if `file=off`. Indexed papers from `papers-mcp` are already in Zotero (only flag a paper
+if `cannot_cite` reports `no_citekey`). Otherwise follow
+[portal-article](../portal-article/SKILL.md) step 5 for each cited Calibre book where
+`book.zotero` is null:
 
 1. Check first with `zotero_search_items` (reading any loose-match fallback note at the top).
 2. File with `zotero_add_item` (`source_type: "bibtex"`, `collections: ["Corpus MCP/Staging"]`,

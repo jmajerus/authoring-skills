@@ -1,6 +1,6 @@
 ---
 name: author-dossier
-description: Profile one author or thinker across all works by and about them in the owner's library through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Inventories every held work by the author and every secondary book that engages them, maps the concepts tied to their passages, traces recurring positions and shifts across works, and notes gaps in the library's coverage. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes, get_concept) and the person asks what they hold by or about a thinker, how an author's argument develops across their books, who in the library argues with them, or for an author profile or reading background on one writer. For one book in detail, use book-brief; for one idea across authors, concept-dossier.
+description: Profile one author or thinker across all works by and about them in the owner's library through the Authoring Portal MCP servers (holdings, corpus, papers, quote, terminology). Inventories every held book, indexed paper, and secondary work that engages them, maps the concepts tied to their passages, traces recurring positions and shifts across works, and notes gaps in the library's coverage. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, search_quotes, get_concept) and the person asks what they hold by or about a thinker, how an author's argument develops across their books or papers, who in the library argues with them, or for an author profile or reading background on one writer. For one book in detail, use book-brief; for one paper, paper-brief; for one idea across authors, concept-dossier.
 ---
 
 # Author dossier
@@ -23,7 +23,8 @@ up:
   spelling variant if the surname is common or transliterated). For each hit, note its `holdings`
   (`text`, `quotes`, or catalogue-only), year, citekey, and `cannot_cite`.
 - `list_books` with `query` set to the author's surname (or `search_corpus` with `author` set)
-  to catch e-books whose Calibre author field differs from Zotero's.
+  to catch e-books whose Calibre author field differs from Zotero's, plus `search_papers` with
+  `author` set to catch indexed papers.
 - `search_quotes` with `author` set to the author's surname (which also matches chapter authors
   and attributions) to catch paper books and edited-volume chapters in the quote store.
 
@@ -58,16 +59,17 @@ Inspect the concepts and tags attached to every saved quote by or about the auth
 
 ## 4. Read in context
 
-Keep the dossier proportionate (~25–35 tool calls total). Choose three to five e-books — prioritizing
-the author's own core held e-books plus the one or two secondary books that engage them most
-substantively — and call `read_book` around the sharpest passages:
+Keep the dossier proportionate (~25–35 tool calls total). Choose three to five e-books or
+indexed papers — prioritizing the author's own core held works plus the one or two secondary
+works that engage them most substantively — and call `read_book` or `read_paper` around the
+sharpest passages:
 
 - clear statements of the author's central claims or definitions
 - moments where a later work revises, narrows, or extends an earlier one
 - passages where another writer in the library directly critiques or builds on this author
 
 Never infer a shift or disagreement from search snippets alone; read a page either side first.
-Label every passage taken from `read_book` as **read and not saved**.
+Label every passage taken from `read_book` or `read_paper` as **read and not saved**.
 
 ## 5. Check coverage gaps
 

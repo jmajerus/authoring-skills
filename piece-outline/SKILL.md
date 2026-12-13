@@ -1,6 +1,6 @@
 ---
 name: piece-outline
-description: Build a read-only, section-by-section claim-and-evidence outline for a piece the person will write themselves, grounded in their library through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Turns a topic, working thesis, or earlier research brief into an argument arc with target section lengths, verified/transcribed/read passages placed by what work each does, an opposing or qualifying beat from the shelves, and what the writer still needs to supply—without drafting prose, saving quotes, or filing books. Use whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes, get_concept) and the person asks to outline, plan, structure, or map out an essay, article, review, chapter, or talk from their books before writing it themselves. For an inventory first, use source-survey; for a Pandoc outline with saved quotes, cited-article with draft=outline; for an agent-drafted essay, portal-article.
+description: Build a read-only, section-by-section claim-and-evidence outline for a piece the person will write themselves, grounded in their library through the Authoring Portal MCP servers (holdings, corpus, papers, quote, terminology). Turns a topic, working thesis, or research brief into an argument arc with target section lengths, verified/transcribed/read passages from books and indexed papers placed by job, an opposing or qualifying beat, and what the writer still needs to supply—without drafting prose, saving quotes, or filing books. Use whenever the session has the portal's tools (find_work, search_corpus, search_papers, read_paper, search_quotes, get_concept) and the person asks to outline, plan, structure, or map out an essay, article, review, chapter, or talk from their books or papers before writing it themselves. For an inventory first, use source-survey; for a Pandoc outline with saved quotes, cited-article with draft=outline; for an agent-drafted essay, portal-article.
 ---
 
 # Piece outline
@@ -50,11 +50,12 @@ Otherwise gather from the library:
 2. **Saved quotes.** `search_quotes` by `concept` and by short query phrasings (and `get_quote`
    when needed for full text, grade, and flags). Prefer grade A; note any `ocr_suspect` or
    `no_locator` flag.
-3. **E-book text.** `list_shelves` to see which disciplines the library covers, then
-   `search_corpus` with several phrasings (`limit: 20`). For the strongest hits across two or
-   more shelves (or across the target book for `form=review`, using `get_book_outline` first),
-   `read_book` a page either side so you know where sentences begin and end and whether the
-   author is advancing a view or arguing against it. Never place a passage from a snippet.
+3. **E-book and paper text.** `list_shelves` to see which disciplines the library covers, then
+   `search_corpus` and `search_papers` with several phrasings (`limit: 20`). For the strongest
+   hits across two or more shelves or indexed papers (or across the target book for
+   `form=review`, using `get_book_outline` first), `read_book` or `read_paper` a page either
+   side so you know where sentences begin and end and whether the author is advancing a view or
+   arguing against it. Never place a passage from a snippet.
 4. **One opposing check.** Unless the writer already ran `counter-reading`, run at least one
    search through an `opposite` concept or a shelf away from the claim's home and read the best
    candidate in context. An honest outline plans where the argument bends or stops.

@@ -1,6 +1,6 @@
 ---
 name: source-survey
-description: Survey what the owner's library holds on a topic before anything is written, through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Hands back a brief that names the works by what can be done with them (quotable e-book, transcribed quotes, catalogue record only), the strongest passages with their places, and where the library is thin. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_quotes) and the person asks what they have on a subject, whether their books could support a piece, where to start reading, or for sources, material, or background on a topic, even if they never say "survey". Also run it unasked before writing any prose for the owner (an article, a lesson, an essay), then write from the brief. If they want the piece written, use portal-article or cited-article.
+description: Survey what the owner's library holds on a topic before anything is written, through the Authoring Portal MCP servers (holdings, corpus, papers, quote, terminology). Hands back a brief that names the works by what can be done with them (quotable e-books and indexed papers, transcribed quotes, catalogue records only), the strongest passages with their places, and where the library is thin. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, search_quotes) and the person asks what they have on a subject, whether their books or papers could support a piece, where to start reading, or for sources, material, or background on a topic, even if they never say "survey". Also run it unasked before writing any prose for the owner (an article, a lesson, an essay), then write from the brief. If they want the piece written, use portal-article or cited-article.
 ---
 
 # Source survey
@@ -34,7 +34,7 @@ Then widen it to the words the library uses:
 
 End with three to five phrasings: the topic, its concept label, a synonym or two, a neighbour.
 
-## 2. Look in three places
+## 2. Look in four places
 
 **Quotes already collected.** `search_quotes` with `concept` for each concept you found, and
 with `query` for each phrasing. Note the total, not only the first page.
@@ -44,15 +44,19 @@ A book with hits in several sections treats the topic; a book with one hit menti
 `list_shelves` tells you which shelves exist; a topic that turns up on two or more shelves has
 more than one discipline behind it, and that is worth saying.
 
+**Indexed papers.** `search_papers` for each phrasing with `limit: 20`. Group the hits by
+paper; note venue and year when several papers cluster on the topic.
+
 **The catalogue.** `find_work` with the topic's main word as `query` finds works with the word
 in the title. This is the only way to find works that have neither text nor quotes.
 
 ## 3. Read before you report
 
-For the five to eight books with the most promising hits, `read_book` a page either side of
-the best one. Drop any that only mention the topic in passing or use the word in another
-sense. From what you read, choose the passages worth reporting: a complete thought that says
-something a writer could build on.
+For the five to eight books or papers with the most promising hits, `read_book` or `read_paper`
+a page either side of the best one (checking `get_paper_outline` before reporting a paper's
+printed page number). Drop any that only mention the topic in passing or use the word in
+another sense. From what you read, choose the passages worth reporting: a complete thought
+that says something a writer could build on.
 
 For every work that will appear in the brief, `find_work` with `key` set to its book id or
 citekey, for its holdings and `cannot_cite`.

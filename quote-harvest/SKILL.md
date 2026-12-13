@@ -1,6 +1,6 @@
 ---
 name: quote-harvest
-description: Read one e-book from the owner's library and collect its passages worth keeping as verified quotes in the quote store, tagged with the owner's concepts, through the Authoring Portal MCP servers (holdings, corpus, quote). Proposes passages first and saves only the ones the person approves; each saved quote is checked word for word against the book. Use this whenever the session has the portal's tools (names ending in find_work, read_book, add_quote) and the person asks to pull, collect, harvest, mine, or save quotes, passages, or highlights from a book, to take reading notes on a book, or to find what a particular book says about a theme, with or without a piece in mind. For passages across many books on one topic, use source-survey; to write a piece from them, portal-article.
+description: Read one e-book or indexed paper PDF from the owner's library and collect its passages worth keeping as verified quotes in the quote store, tagged with the owner's concepts, through the Authoring Portal MCP servers (holdings, corpus, papers, quote). Proposes passages first and saves only the ones the person approves; each saved quote is checked word for word against the work. Use this whenever the session has the portal's tools (names ending in find_work, read_book, search_papers, read_paper, add_quote) and the person asks to pull, collect, harvest, mine, or save quotes, passages, or highlights from a book or paper, to take reading notes on a work, or to find what a particular book or paper says about a theme, with or without a piece in mind. For passages across many works on one topic, use source-survey; to write a piece from them, portal-article.
 ---
 
 # Quote harvest
@@ -15,10 +15,17 @@ numbers.
 
 This skill writes to the quote store, once, after one question.
 
-## 1. The book
+## 1. The book or paper
 
-`find_work` with the title, author, or key. You need `holdings.text`; its `book_id` is what the
-corpus tools take.
+`find_work` with the title, author, or key. You need `holdings.text` (checking both
+`holdings.text` and `holdings.text.also` when a work has both a Calibre copy and an indexed
+paper):
+- For a Calibre e-book (`holdings.text.book_id`), pass `book_id` to `get_book_outline`,
+  `search_corpus`, and `read_book`.
+- For an indexed paper (the `service === "papers-mcp"` entry in `holdings.text` or
+  `holdings.text.also`), pass that entry's `paper` key to `get_paper_outline`, `search_papers`,
+  and `read_paper` (and pass `zotero:<library>/<key>` or its citekey as `work` to `add_quote`).
+  When a work has both formats, ask which copy to harvest if the person did not specify.
 
 - **No text holding.** There is nothing for you to read. If the person has the paper book and
   gives you a passage and its printed page, `add_quote` saves it as `transcribed`. Say that it
@@ -27,22 +34,25 @@ corpus tools take.
 
 Then see what is already there: `search_quotes` with `work` (see library.md if it returns none
 when holdings says the work has quotes). Read those quotes. They show what this owner keeps
-from this book, and you will not offer them again.
+from this work, and you will not offer them again.
 
 ## 2. What to look for
 
 If the person named a theme, that is the brief. If they asked for "the best passages", the
-brief is the owner's own interests: `list_concepts` with a `query` drawn from the book's
+brief is the owner's own interests: `list_concepts` with a `query` drawn from the work's
 subject shows which concepts they collect under.
 
 ## 3. Read
 
-`get_book_outline` first. Then choose by the size of the job:
+`get_book_outline` (or `get_paper_outline` for an indexed paper — checking `page_labels` and
+`text_quality`) first. Then choose by the size of the job:
 
-- **A theme in a long book.** `search_corpus` with `book_id` and several phrasings, then
-  `read_book` the sections where hits cluster.
-- **The whole of a short book, or named chapters.** `read_book` by `section` or page range,
-  with `max_chars` up to 40000, following "Continue with file_page" to the end.
+- **A theme in a long book or paper.** `search_corpus` with `book_id` (or `search_papers` with
+  `paper`) and several phrasings, then `read_book` or `read_paper` the sections where hits
+  cluster.
+- **The whole of a short book, a paper, or named chapters.** `read_book` or `read_paper` by
+  `section` or page range, with `max_chars` up to 40000, following "Continue with file_page" to
+  the end.
 
 Skip front matter, the index, notes, and the bibliography. Keep track of what you read. A
 book of four hundred pages read through twelve search hits has not been read, and the
@@ -79,12 +89,14 @@ set first, then a shorter set, and let them pick by number. Say that nothing has
 
 For each approved passage, `add_quote` with:
 
-- `work`: the book id
-- `text`: the passage as `read_book` gave it
-- `file_page`: the page `read_book` showed it on
+- `work`: the book id (for a Calibre e-book) or the work's Zotero key / citekey (for an indexed
+  paper)
+- `text`: the passage as `read_book` or `read_paper` gave it
+- `file_page`: the page `read_book` or `read_paper` showed it on
 - `tags`: the concept labels, and `project:<slug>` when the harvest is for a piece
 - `comment`: one line on what the passage says or who is quoted in it
-- `request_id`: `harvest-<book id>-<file_page>-<n>`, so a retry does not save it twice
+- `request_id`: `harvest-<work key>-<file_page>-<n>` (using `book_id` for a Calibre e-book or
+  the paper key for an indexed paper), so a retry does not save it twice
 
 `verified` means the words were found in the book and saved in the book's exact wording. If
 nothing is saved, the error lists the closest passages: quote again from those. Never adjust

@@ -3,7 +3,7 @@
     {
       "name": "Researching the library",
       "about": "Explores your shelves before or while you write: surveys, dossiers, reading plans, and quote collection.",
-      "skills": ["source-survey", "book-brief", "author-dossier", "concept-dossier", "counter-reading", "reading-gaps", "reading-path", "quote-harvest"]
+      "skills": ["source-survey", "book-brief", "paper-brief", "author-dossier", "concept-dossier", "counter-reading", "reading-gaps", "reading-path", "quote-harvest"]
     },
     {
       "name": "Writing your own draft",
