@@ -19,6 +19,11 @@
       "name": "Curating the library",
       "about": "Keeps the quote store, Zotero staging, and concept thesaurus in shape.",
       "skills": ["quote-audit", "staging-triage", "concept-audit"]
+    },
+    {
+      "name": "Human writer",
+      "about": "Outlines, structure checks, and portal wiring for a piece the writer drafts themselves, without altering their prose.",
+      "skills": ["piece-outline", "structure-pass", "portal-prepare"]
     }
   ]
 }
