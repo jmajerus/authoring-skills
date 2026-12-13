@@ -3,12 +3,12 @@
     {
       "name": "Writing",
       "about": "Drafts, wires, and renders a finished piece from the library.",
-      "skills": ["portal-article", "book-review", "portal-prepare", "cited-article"]
+      "skills": ["portal-article", "book-review", "review-essay", "portal-prepare", "cited-article"]
     },
     {
       "name": "Research aids",
       "about": "Reports, outlines, and quote collection for a writer working in their own voice.",
-      "skills": ["source-survey", "concept-dossier", "counter-reading", "reading-gaps", "piece-outline", "quote-harvest", "draft-check"]
+      "skills": ["source-survey", "book-brief", "author-dossier", "concept-dossier", "counter-reading", "reading-gaps", "reading-path", "piece-outline", "quote-harvest", "draft-check"]
     },
     {
       "name": "Revising prose",

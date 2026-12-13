@@ -7,6 +7,7 @@ The skills an agent follows to write from the library through the Authoring MCP 
 |---|---|
 | [portal-article](portal-article/SKILL.md) | A standalone essay through all six servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
 | [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
+| [review-essay](review-essay/SKILL.md) | A comparative review essay putting two to four books in dialogue around a shared question, rendered by iasp-mcp like portal-article |
 | [portal-prepare](portal-prepare/SKILL.md) | A draft the writer wrote themselves, wired with verified quotes, citekeys, Zotero staging, IASP markup, and iasp-mcp renders without altering their prose |
 | [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
 
@@ -17,11 +18,14 @@ For a writer who does the writing themselves. Each hands back a report, and all 
 | Skill | The writer asks | It hands back |
 |---|---|---|
 | [source-survey](source-survey/SKILL.md) | What do I have on this topic? | Works by what can be done with them, the strongest passages, and thin spots |
+| [book-brief](book-brief/SKILL.md) | Give me a brief or chapter map of this book | Thesis, chapter-by-chapter map with reading scope, key passages, already-saved quotes, and neighbouring works in the library |
+| [author-dossier](author-dossier/SKILL.md) | What do I have by and about this thinker? | Chronological inventory of works by and about them, recurring concepts, shifts across works, interlocutors, and coverage gaps |
 | [draft-check](draft-check/SKILL.md) | Are the quotes and citations in my draft right? | Each quotation compared with the saved quote or the e-book, and each citation's work and page |
 | [quote-harvest](quote-harvest/SKILL.md) | Collect the passages worth keeping from this book | Candidate passages, saved as verified quotes once approved |
 | [concept-dossier](concept-dossier/SKILL.md) | Trace this idea through my books | The concept's neighbours and opposites, what the authors say it is, and where they differ |
 | [counter-reading](counter-reading/SKILL.md) | Who in my library argues against this? | The case against a claim, read in context, or a plain statement that the library holds none |
 | [reading-gaps](reading-gaps/SKILL.md) | What am I missing on this topic? | Works held but not citable, never quoted, or without text, and works the owner's books cite that are not held |
+| [reading-path](reading-path/SKILL.md) | What order should I read my books on this topic? | A staged reading plan (orientation, core arguments, counter-readings, going further) naming specific chapters and any missing steps |
 | [piece-outline](piece-outline/SKILL.md) | Outline a piece I'll write myself from my books | A section-by-section claim-and-evidence arc with placed passages, an opposing beat, and what the writer still needs to supply; no drafted prose |
 
 ## Revising prose
