@@ -120,7 +120,8 @@ them drop it (`wanted`), what it costs (`cost`), the files that carry it (`in`),
 (`issue`). Ops shows it as tool debt, owned by each service's repository. A change that writes a workaround into a
 skill adds or extends its entry in the same commit; a change that removes one deletes the entry. `node --test` checks
 each entry's shape and cost kinds, that its tools are in tools-used.json under its service, and that each `in` file
-exists and names one of its tools.
+exists and names one of its tools. [TOOL-DEBT.md](TOOL-DEBT.md) walks through a workaround's life, from spotting
+one to filing its issue and retiring it once the tool is fixed.
 
 - `cost`: one or more of `extra-call` (every run makes calls a correct tool would make unnecessary), `context` (the
   agent reads instructions or results it otherwise wouldn't), `judgment` (the agent decides something the tool could
