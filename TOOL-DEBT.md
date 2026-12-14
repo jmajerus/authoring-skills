@@ -14,7 +14,9 @@ call, a retry with another key, a judgment the tool could make itself, or a resu
 suspicion (a note to check, a field to ignore).
 
 A step forced by which portal a tool sits in (a tool that only `authoring-ext` exposes, say) is not tool debt.
-That belongs to authoring-ops-mcp's suite config.
+That belongs to authoring-ops-mcp's suite config. Neither are editorial rules (like asking before a write or
+saving a complete thought) or limits of the source material itself (an EPUB having no printed pages, or a damaged
+scan): list only faults a tool can fix.
 
 ## 2. Record it
 
@@ -29,9 +31,10 @@ extend it instead: add your file to `in`, and widen `cost` or `wanted` if they n
   1. `silent-miss`: would an agent that skips the step get a wrong or empty answer, with nothing to say so?
   2. `degraded`: is the result still worse than a fixed tool would give, even with the step?
   3. Then `judgment`, `manual`, `extra-call`, and `context`.
-- **`in`**: every file that tells the agent to take the step, including a skill that does so by pointing to
-  shared/library.md. A symlinked copy of a shared file is not a separate copy: list the shared file once. Search
-  the skills for other wordings of the same step before you settle the list.
+- **`in`**: every file that explicitly states or reminds the agent of the step (even when it also points to
+  shared/library.md for details)—not skills that merely link library.md at the top. A symlinked copy of a shared
+  file is not a separate copy: list the shared file once. Search the skills for other wordings of the same step
+  before you settle the list.
 
 `node --test` checks the entry's shape, its cost kinds, that its tools are in tools-used.json under its service,
 and that each `in` file exists and names one of its tools.
@@ -63,6 +66,10 @@ Every `silent-miss` or `degraded` entry needs an issue. For other entries, an is
 - In the body, restate `problem` and `wanted`, and name the skill files that carry the workaround.
 - Put the issue's URL in the entry's `issue`.
 
+`node scripts/tool-debt.mjs file <id>` previews the formatted issue body for the target repository (dry-run by
+default); re-running with `--apply` creates it via `gh` and writes the returned URL into `workarounds.json`. Add
+a concrete reproduction example to the issue afterward when helpful.
+
 **Example.** [quote-mcp#46](https://github.com/jmajerus/quote-mcp/issues/46) gives a live case: the same work's
 keys, one that finds its quote and two that don't. It names the cause, `workKey()`. It restates `wanted` as
 the keys `search_quotes` should accept, and its "Workaround to drop" section names the skill files. When the
@@ -77,9 +84,11 @@ The entry reaches authoring-ops-mcp with the next skills tag (`vX.Y.Z` on main),
 - **Service page:** each service's page gets a Workarounds section, worst first. Each entry shows its cost pills,
   how many skill files carry it, and its issue with that issue's state. Each tool in the page's tool table links
   to its entry.
-- **/tools:** a card reads "N workarounds in the skills, K that can harm the piece".
+- **/tools:** a card reads "N workarounds in the skills, K that can harm the piece", and each affected tool row
+  carries a `workaround` link to its entry on the service page.
 - **Overview:** each service's workaround count links to its page.
-- **`findings` MCP tool:** call it with `workarounds: true` to get the list by service.
+- **`status` and `findings` MCP tools:** `status` (base portal) includes `workarounds: N` on each affected service;
+  `findings` (`authoring-ext`) with `workarounds: true` returns the full list by service.
 
 A workaround raises no finding just for being there. Findings, all of the drift kind, fire only when something
 changes or needs a decision:
@@ -92,16 +101,26 @@ changes or needs a decision:
 
 ## 6. Retire it
 
-When the issue closes, check through the portal that the live tool does what `wanted` says. The closing commit
-alone is not enough. Then, in one commit:
+Run `node scripts/tool-debt.mjs status` (or check `findings(workarounds: true)` through `authoring-ops-mcp`) to
+see which entries have closed issues and each issue's `state_reason`. When an issue closes as completed, check
+through the portal that the live tool does what `wanted` says. The closing commit alone is not enough. Then, in
+one commit:
 
-- remove the workaround from every file in `in`, and delete the entry;
-- update tools-used.json if the skills no longer call a tool.
+- remove the workaround from every file in `in`, grep for any remaining wording of it in other skill files, and
+  delete the entry;
+- update tools-used.json if the skills no longer call a tool;
+- run `node --test` to confirm every file, link, and JSON list is clean.
 
-Then tag. The finding clears when ops syncs the tag.
+An agent session connected to the Authoring Portal can run this retirement check and open the cleanup PR (see
+[AGENTS.md](AGENTS.md)); keep the merge and tag manual. Then tag. The finding clears when ops syncs the tag.
 
 If the fix is partial, narrow the entry instead: trim `cost`, `wanted`, and `in` to what is still true, file a
 follow-up issue, and put its URL in `issue`.
+
+If the issue closed without a fix:
+- **Duplicate or superseded:** point `issue` at the open superseding issue.
+- **Closed as not planned (accepted limitation):** drop the entry if it is no longer tracked as debt—removing
+  `issue` alone on a `silent-miss` or `degraded` entry will immediately trigger `workarounds:no-issue:<id>`.
 
 **Example.** When quote-mcp#46 closes, ops raises `workarounds:issue-closed:search-quotes-by-quote-key`.
 
@@ -109,6 +128,6 @@ follow-up issue, and put its URL in `issue`.
    `search_quotes` with its `holdings.quotes.work` key (`calibre:…`), and again with its book id (`main:412`).
    Both should find its quote.
 2. If they do, delete the retry from library.md's Keys section and from the steps in book-brief, paper-brief,
-   quote-audit, and quote-harvest, and delete the entry. The skills still call `search_quotes`, so
-   tools-used.json stays as it is.
-3. Commit, and tag.
+   quote-audit, and quote-harvest, grep for any stray mentions, and delete the entry. The skills still call
+   `search_quotes`, so tools-used.json stays as it is.
+3. Run `node --test`, commit, and tag.

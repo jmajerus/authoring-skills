@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Run test suite
+        run: node --test
+
+      - name: Tool-debt notice for changed skills
+        if: github.event_name == 'pull_request'
+        run: |
+          out=$(node scripts/tool-debt.mjs audit --base "origin/${{ github.base_ref }}" --markdown)
+          if [ -n "$out" ]; then
+            printf '%s\n' "$out" >> "$GITHUB_STEP_SUMMARY"
+          fi
