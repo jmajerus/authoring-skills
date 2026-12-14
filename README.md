@@ -114,6 +114,22 @@ authoring-ops-mcp's suite config, not this file.
   `request_open_book`, or warns against calling unfiltered, such as `status`). Ops watches them for renames, with no
   portal requirement.
 
+[workarounds.json](workarounds.json) lists each place where a skill routes around a tool: which service and tools,
+what the tool does wrong (`problem`), what the skills do instead (`workaround`), the tool behaviour that would let
+them drop it (`wanted`), what it costs (`cost`), the files that carry it (`in`), and the issue that asks for the fix
+(`issue`). Ops shows it as tool debt, owned by each service's repository. A change that writes a workaround into a
+skill adds or extends its entry in the same commit; a change that removes one deletes the entry. `node --test` checks
+each entry's shape and cost kinds, that its tools are in tools-used.json under its service, and that each `in` file
+exists and names one of its tools.
+
+- `cost`: one or more of `extra-call` (every run makes calls a correct tool would make unnecessary), `context` (the
+  agent reads instructions or results it otherwise wouldn't), `judgment` (the agent decides something the tool could
+  decide), `silent-miss` (an agent that skips the workaround gets a wrong or empty answer and nothing says so),
+  `degraded` (even with the workaround, the result is worse than a fixed tool would give), and `manual` (the owner
+  does something by hand).
+- A workaround belongs here only when the tool is at fault. A step forced by which portal a tool sits in (such as
+  staging-triage's fallback without `authoring-ext`) belongs to ops' suite config instead.
+
 [skill-groups.json](skill-groups.json) puts the skills in named groups, in the order the ops server's skills page and
 its `list_skills` show them. A new skill goes in a group in the same commit; `node --test` fails on a skill in no
 group, in two, or a group naming a skill with no folder.

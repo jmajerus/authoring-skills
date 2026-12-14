@@ -139,8 +139,9 @@ in Zotero (mention in the handover only if one still lacks a citekey). For each 
 book where `book.zotero` is null:
 
 1. Look first with `zotero_search_items` (title or author, short). When it finds nothing it
-   falls back to looser matches and says so in a note at the top; read that note. A list of
-   unrelated titles under "returned no results" means the book is not there.
+   retries looser searches (author only, full text, semantic) and returns their items, with a
+   note at the top saying so. If that note is there, every item is a loose match: the book is
+   not in Zotero.
 2. File with `zotero_add_item`: `source` = the BibTeX from `cite_passage`, `source_type:
    "bibtex"`, `collections: ["Corpus MCP/Staging"]`, `create_missing_collections: true`,
    `tags: ["corpus-mcp"]`, adding `"corpus-mcp:needs-review"` when `cite_passage` warned

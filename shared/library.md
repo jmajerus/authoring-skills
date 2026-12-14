@@ -87,7 +87,9 @@ equation is garbled in extracted text.
   search for two or three short runs (four to six words) from different parts of it.
 - A `search_corpus` result does not say which shelf its book is on, and gives no total. To
   learn whether a shelf has the topic, search again with `shelf` set. A `count` equal to your
-  `limit` means there may be more.
+  `limit` means there may be more, and a smaller `count` does not prove there are none: a book
+  held in two libraries is dropped from the result after the limit is applied. Before saying the
+  library has nothing more on a topic, search again with a higher `limit` or a narrower filter.
 - A common word alone ("blame") finds fiction, scripture, and software manuals. Pair it with a
   second word, or use `shelf`, before reading anything.
 - `find_work` searches titles and creators, not subjects. A topic is found through

@@ -105,7 +105,9 @@ For each chosen passage:
   - `auto`:
     1. Look first: `zotero_search_items` for the title and first author. The
        Corpus mirror syncs every 30 minutes, so `book.zotero: null` may be stale.
-       If there's a match, treat it as "in Zotero".
+       If a note at the top of the result says it fell back to looser matches, every
+       item in it is a loose match: there is no match. Otherwise, if an item is the
+       book, treat it as "in Zotero".
     2. File: `zotero_add_item` with `source` = `cite_passage`'s `bibtex` (add
        `isbn = {…}` when `isbn` is set; never use `isbn_candidates`),
        `source_type: "bibtex"`, `collections: [<staging>]`,
