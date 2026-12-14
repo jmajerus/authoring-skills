@@ -51,12 +51,11 @@ words as the file has them, but nothing has checked your copy. Label them that w
   (`zotero:<library>/<key>`) or citekey as `work` to `add_quote`.
 - A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, or `quote:<id>`.
   Every holdings tool takes any key the work has.
-- `search_quotes` takes a work key as `work`. If holdings says a work has quotes and
-  `search_quotes` with `holdings.quotes.work` returns none, try the `quote:<id>` from the
-  work's `keys.quote`. Some works are known to the quote store only by that key.
+- A work's saved quotes: if it has `holdings.quotes`, call `search_quotes` with `work` set to
+  `holdings.quotes.work`. If it has no `holdings.quotes`, it has no saved quotes; say so, and
+  skip the call.
 - A concept is `scheme:slug` (`human-work:blame`) on every server.
-- A quote's id is the `id` at the top of its result. `work.id` inside the same result is a
-  different number, the work's; never report it as the quote's.
+- A quote's id is the `id` at the top of its result. Its work is named by `work.key`.
 
 ## Two page numbers
 

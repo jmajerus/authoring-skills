@@ -32,9 +32,10 @@ paper):
   was not checked.
 - **Several matches or editions.** Ask which.
 
-Then see what is already there: `search_quotes` with `work` (see library.md if it returns none
-when holdings says the work has quotes). Read those quotes. They show what this owner keeps
-from this work, and you will not offer them again.
+Then see what is already there. If the work has `holdings.quotes`, call `search_quotes` with
+`work` set to `holdings.quotes.work`; if it has none, nothing has been saved from it yet. Read
+any quotes it returns. They show what this owner keeps from this work, and you will not offer
+them again.
 
 ## 2. What to look for
 
