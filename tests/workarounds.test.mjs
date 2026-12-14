@@ -69,14 +69,17 @@ test("each tool is in tools-used.json under the entry's service", () => {
 });
 
 test("each in file exists and names one of the entry's tools in backticks", () => {
+  const root = fs.realpathSync(ROOT);
   for (const [i, w] of entries.entries()) {
     for (const rel of w.in) {
       const where = `${label(w, i)}'s in ${rel}`;
-      const full = path.resolve(ROOT, rel);
-      assert.ok(full.startsWith(ROOT + path.sep), `${where} is outside the repository`);
+      const full = path.resolve(root, rel);
+      assert.ok(full.startsWith(root + path.sep), `${where} is outside the repository`);
       assert.ok(fs.existsSync(full), `${where} does not exist`);
-      // A link to a shared file is not another copy of the workaround: name the shared file once instead.
-      assert.ok(!fs.lstatSync(full).isSymbolicLink(), `${where} is a link; name the file it points to`);
+      // A link to a shared file is not another copy of the workaround: name the shared file once instead. Resolving
+      // the whole path catches a link at any step (a linked folder as well as a linked file), so a path that passes
+      // is where the file really is, inside the repository.
+      assert.equal(fs.realpathSync(full), full, `${where} goes through a link; name the file it points to`);
       const text = fs.readFileSync(full, "utf8");
       const named = w.tools.filter((t) => text.includes(`\`${t}\``));
       assert.ok(named.length > 0, `${where} names none of ${w.tools.join(", ")} in backticks`);
