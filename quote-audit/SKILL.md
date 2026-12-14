@@ -56,9 +56,8 @@ Resolve the scope first:
   `kindle_locator`, `proposals`, etc.). Then call `worklist` with the chosen `queue` (and
   `work` when also scoped to one book), `limit`, and `offset`.
 - **One book.** `find_work` with the title, author, or key to get its `holdings`, `book_id`
-  (if it has `holdings.text`), and `keys`. Then `search_quotes` with `work` (if that returns
-  none when `holdings.quotes` is set, retry with `quote:<id>` from `keys.quote`, per
-  [library.md](library.md#keys)).
+  (if it has `holdings.text`), and `keys`. Then `search_quotes` with `work` set to
+  `holdings.quotes.work`.
 - **One concept.** `list_concepts` and `get_concept` to confirm the `scheme:slug` key, then
   `search_quotes` with `concept`.
 - **One project.** `search_quotes` with `tag: "project:<slug>"`.

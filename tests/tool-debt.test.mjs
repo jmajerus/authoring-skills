@@ -131,9 +131,12 @@ test("CLI status --offline --json reports all workarounds.json entries", () => {
 
 test("CLI file --force prints dry-run preview without modifying workarounds.json", () => {
   const before = fs.readFileSync(path.join(ROOT, "workarounds.json"), "utf8");
-  const res = spawnSync(process.execPath, [SCRIPT, "file", "search-quotes-by-quote-key", "--force"], { encoding: "utf8" });
+  // Use whichever entry the file holds now, so retiring one doesn't break the test.
+  const entry = JSON.parse(before).workarounds[0];
+  if (!entry) return;
+  const res = spawnSync(process.execPath, [SCRIPT, "file", entry.id, "--force"], { encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr);
-  assert.match(res.stdout, /\[dry-run\] Would file issue in jmajerus\/quote-mcp/);
+  assert.ok(res.stdout.includes(`[dry-run] Would file issue in ${resolveRepo(entry.service)}`), res.stdout);
   assert.match(res.stdout, /## Workaround to drop once fixed/);
   assert.equal(fs.readFileSync(path.join(ROOT, "workarounds.json"), "utf8"), before);
 });

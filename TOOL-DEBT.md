@@ -39,10 +39,11 @@ extend it instead: add your file to `in`, and widen `cost` or `wanted` if they n
 `node --test` checks the entry's shape, its cost kinds, that its tools are in tools-used.json under its service,
 and that each `in` file exists and names one of its tools.
 
-**Example.** `search_quotes` finds nothing when given a non-Zotero key from `holdings.quotes.work` (such as
-`calibre:<uuid>` or a book id like `main:412`), so when `holdings` says a work has quotes and that search returns
-none, the skills retry with the work's `quote:<id>` from `keys.quote`. The step is skipped easily, and skipping
-it reports "no saved quotes" for a work that has some, so the cost includes `silent-miss`:
+**Example** (since retired; see step 6). `search_quotes` found nothing when given a non-Zotero key from
+`holdings.quotes.work` (such as `calibre:<uuid>` or a book id like `main:412`), so when `holdings` said a work had
+quotes and that search returned none, the skills retried with the work's `quote:<id>` from `keys.quote`. The step
+was skipped easily, and skipping it reported "no saved quotes" for a work that had some, so the cost included
+`silent-miss`:
 
 ```json
 {
@@ -123,12 +124,13 @@ If the issue closed without a fix:
 - **Closed as not planned (accepted limitation):** drop the entry if it is no longer tracked as debt—removing
   `issue` alone on a `silent-miss` or `degraded` entry will immediately trigger `workarounds:no-issue:<id>`.
 
-**Example.** When quote-mcp#46 closes, ops raises `workarounds:issue-closed:search-quotes-by-quote-key`.
+**Example.** quote-mcp#46 closed as completed, and ops raised `workarounds:issue-closed:search-quotes-by-quote-key`.
 
-1. Call `find_work` for the work in the issue ("50 Algorithms Every Programmer Should Know"). Then call
-   `search_quotes` with its `holdings.quotes.work` key (`calibre:…`), and again with its book id (`main:412`).
-   Both should find its quote.
-2. If they do, delete the retry from library.md's Keys section and from the steps in book-brief, paper-brief,
-   quote-audit, and quote-harvest, grep for any stray mentions, and delete the entry. The skills still call
-   `search_quotes`, so tools-used.json stays as it is.
-3. Run `node --test`, commit, and tag.
+1. `find_work` for the work in the issue ("50 Algorithms Every Programmer Should Know") gave
+   `holdings.quotes.work` as `calibre:…`. Through the portal, `search_quotes` with that key, with its book id
+   (`main:412`), with a Zotero work's `zotero:` key, and with its citekey each found the work's quotes, as
+   `wanted` asked.
+2. The retry came out of library.md's Keys section and the steps in book-brief, paper-brief, quote-audit, and
+   quote-harvest; a grep found no other wording of it; and the entry was deleted. The skills still call
+   `search_quotes`, so tools-used.json stayed as it was.
+3. `node --test` passed, and the change went to a PR for the owner to merge and tag.
