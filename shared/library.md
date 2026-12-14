@@ -51,8 +51,9 @@ words as the file has them, but nothing has checked your copy. Label them that w
   (`zotero:<library>/<key>`) or citekey as `work` to `add_quote`.
 - A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, or `quote:<id>`.
   Every holdings tool takes any key the work has.
-- `search_quotes` takes any key holdings gives for a work as `work`; pass
-  `holdings.quotes.work`.
+- A work's saved quotes: if it has `holdings.quotes`, call `search_quotes` with `work` set to
+  `holdings.quotes.work`. If it has no `holdings.quotes`, it has no saved quotes; say so, and
+  skip the call.
 - A concept is `scheme:slug` (`human-work:blame`) on every server.
 - A quote's id is the `id` at the top of its result. Its work is named by `work.key`.
 

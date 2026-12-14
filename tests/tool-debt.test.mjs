@@ -130,13 +130,31 @@ test("CLI status --offline --json reports all workarounds.json entries", () => {
 });
 
 test("CLI file --force prints dry-run preview without modifying workarounds.json", () => {
-  const before = fs.readFileSync(path.join(ROOT, "workarounds.json"), "utf8");
-  // Use whichever entry the file holds now, so retiring one doesn't break the test.
-  const entry = JSON.parse(before).workarounds[0];
-  if (!entry) return;
-  const res = spawnSync(process.execPath, [SCRIPT, "file", entry.id, "--force"], { encoding: "utf8" });
-  assert.equal(res.status, 0, res.stderr);
-  assert.ok(res.stdout.includes(`[dry-run] Would file issue in ${resolveRepo(entry.service)}`), res.stdout);
-  assert.match(res.stdout, /## Workaround to drop once fixed/);
-  assert.equal(fs.readFileSync(path.join(ROOT, "workarounds.json"), "utf8"), before);
+  // A fixture repository, so the test neither depends on which entries are live nor passes vacuously once the last
+  // one is retired. The script finds its repository from its own location, so a copy of it runs against the fixture.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tool-debt-file-"));
+  try {
+    fs.mkdirSync(path.join(dir, "scripts"));
+    fs.copyFileSync(SCRIPT, path.join(dir, "scripts/tool-debt.mjs"));
+    const entry = {
+      id: "foo-quirk",
+      service: "quote-mcp",
+      tools: ["foo_tool"],
+      problem: "foo_tool misses primary keys.",
+      workaround: "Retry with keys.alt.",
+      wanted: "foo_tool accepts every key.",
+      cost: ["extra-call", "silent-miss"],
+      in: ["shared/library.md"],
+      issue: "https://github.com/jmajerus/quote-mcp/issues/1",
+    };
+    const before = `${JSON.stringify({ workarounds: [entry] }, null, 2)}\n`;
+    fs.writeFileSync(path.join(dir, "workarounds.json"), before);
+    const res = spawnSync(process.execPath, [path.join(dir, "scripts/tool-debt.mjs"), "file", entry.id, "--force"], { encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr);
+    assert.ok(res.stdout.includes(`[dry-run] Would file issue in ${resolveRepo(entry.service)}`), res.stdout);
+    assert.match(res.stdout, /## Workaround to drop once fixed/);
+    assert.equal(fs.readFileSync(path.join(dir, "workarounds.json"), "utf8"), before);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

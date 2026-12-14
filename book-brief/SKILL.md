@@ -56,8 +56,10 @@ Words copied from `read_book` are **read and not saved**; label them that way.
 
 ## 3. Check what the owner has already quoted
 
-`search_quotes` with `work` set to `holdings.quotes.work`. Page through with `offset` if there are more than one page, or read the total and sample
-when a book has dozens of saved quotes.
+If the work has `holdings.quotes`, call `search_quotes` with `work` set to `holdings.quotes.work`;
+if it has none, the owner has quoted nothing from it, so say that and go on. Page through with
+`offset` if there are more than one page, or read the total and sample when a book has dozens
+of saved quotes.
 
 Note:
 - how many quotes are already saved, their verification standing (`verified` vs. `transcribed`), and

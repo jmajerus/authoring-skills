@@ -69,7 +69,9 @@ describe an unread section's findings from its heading. Label every passage copi
 
 ## 3. Check saved quotes and concepts
 
-Call `search_quotes` with `work` set to `holdings.quotes.work`. Note count, standing (`verified` vs. `transcribed`), flags
+If the work has `holdings.quotes`, call `search_quotes` with `work` set to
+`holdings.quotes.work`; if it has none, the owner has saved no quotes from it, so say that and
+skip to its concepts. Note count, standing (`verified` vs. `transcribed`), flags
 (`ocr_suspect`, `no_locator`, `anchor_lost`), and attached concepts. For the top one to three
 concepts, call `get_concept` (and `get_term` or `get_graph` with `depth: 1` when its
 neighbourhood clarifies where the paper sits in the owner's map).
