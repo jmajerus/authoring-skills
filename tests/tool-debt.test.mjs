@@ -1,5 +1,5 @@
 // Tests for scripts/tool-debt.mjs: repo resolution, worst-cost sorting, issue formatting,
-// unlisted-file auditing, and offline/dry-run CLI invocation.
+// closed-issue state_reason classification, workaround-marker auditing, and CLI invocation.
 // Run with `node --test`.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -8,6 +8,8 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  classifyIssueState,
+  extractMarkers,
   findUnlistedToolUsers,
   formatIssue,
   parseIssueUrl,
@@ -40,6 +42,18 @@ test("sortWorkarounds orders by worst cost, then file count, then id", () => {
   assert.deepEqual(sorted.map((w) => w.id), ["c-silent-many", "a-silent", "d-degraded", "b-context"]);
 });
 
+test("classifyIssueState marks only explicit completed closures as ready-to-retire", () => {
+  const withIssue = { cost: ["silent-miss"], issue: "https://github.com/jmajerus/a-mcp/issues/1" };
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "open", state_reason: null }), "open");
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "closed", state_reason: "completed" }), "ready-to-retire");
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "closed", state_reason: "not_planned" }), "closed-not-planned");
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "closed", state_reason: "duplicate" }), "closed-duplicate");
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "closed", state_reason: null }), "closed-unknown");
+  assert.equal(classifyIssueState(withIssue, { ok: true, state: "closed", state_reason: "unexpected" }), "closed-unknown");
+  assert.equal(classifyIssueState({ cost: ["silent-miss"] }, null), "needs-issue");
+  assert.equal(classifyIssueState({ cost: ["extra-call"] }, null), "no-issue");
+});
+
 test("formatIssue produces actionable title and body with checklist for every in file", () => {
   const { title, body } = formatIssue({
     id: "search-quotes-by-quote-key",
@@ -59,41 +73,51 @@ test("formatIssue produces actionable title and body with checklist for every in
   assert.match(body, /workarounds:issue-closed:search-quotes-by-quote-key/);
 });
 
-test("findUnlistedToolUsers flags real files naming a workaround tool outside `in` and skips symlinks", () => {
+test("findUnlistedToolUsers flags paragraphs carrying workaround clues and ignores unrelated tool uses", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tool-debt-test-"));
   try {
     fs.mkdirSync(path.join(dir, "shared"));
-    fs.mkdirSync(path.join(dir, "skill-a"));
-    fs.mkdirSync(path.join(dir, "skill-b"));
-    fs.writeFileSync(path.join(dir, "shared/library.md"), "Call `foo_tool` carefully.\n");
-    fs.symlinkSync("../shared/library.md", path.join(dir, "skill-a/library.md"));
-    fs.writeFileSync(path.join(dir, "skill-a/SKILL.md"), "Read library.md. Calls `foo_tool`.\n");
-    fs.writeFileSync(path.join(dir, "skill-b/SKILL.md"), "Calls `other_tool` only.\n");
+    fs.mkdirSync(path.join(dir, "skill-carries"));
+    fs.mkdirSync(path.join(dir, "skill-unrelated"));
+    fs.writeFileSync(path.join(dir, "shared/library.md"), "If `foo_tool` returns none, retry with `keys.alt`.\n");
+    fs.symlinkSync("../shared/library.md", path.join(dir, "skill-carries/library.md"));
+    fs.writeFileSync(path.join(dir, "skill-carries/SKILL.md"), "Call `foo_tool`; if it returns none, retry with `keys.alt`.\n");
+    fs.writeFileSync(path.join(dir, "skill-unrelated/SKILL.md"), "Call `foo_tool` to look up items.\n\nA retry on `other_tool` is safe.\n");
 
     const entries = [{
       id: "foo-quirk",
       service: "a-mcp",
       tools: ["foo_tool"],
+      problem: "foo_tool misses primary keys.",
+      workaround: "If foo_tool returns none, retry with keys.alt.",
       in: ["shared/library.md"],
       issue: "https://github.com/jmajerus/a-mcp/issues/1",
     }];
 
+    assert.ok(extractMarkers(entries[0]).includes("keys.alt"));
+
     const all = findUnlistedToolUsers(dir, entries);
     assert.deepEqual(all, [{
-      file: "skill-a/SKILL.md",
+      file: "skill-carries/SKILL.md",
       id: "foo-quirk",
       service: "a-mcp",
       tools: ["foo_tool"],
+      markers: ["keys.alt", "retry", "returns none"],
       issue: "https://github.com/jmajerus/a-mcp/issues/1",
     }]);
 
-    // Scoped to only untouched file returns nothing.
-    assert.deepEqual(findUnlistedToolUsers(dir, entries, ["skill-b/SKILL.md"]), []);
+    // Unrelated call to foo_tool (with "retry" only in a different paragraph) is not flagged.
+    assert.deepEqual(findUnlistedToolUsers(dir, entries, ["skill-unrelated/SKILL.md"]), []);
     // Symlinked library.md is ignored even if passed in onlyFiles.
-    assert.deepEqual(findUnlistedToolUsers(dir, entries, ["skill-a/library.md"]), []);
+    assert.deepEqual(findUnlistedToolUsers(dir, entries, ["skill-carries/library.md"]), []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("CLI audit reports zero unlisted workaround copies on the current repository", () => {
+  const res = spawnSync(process.execPath, [SCRIPT, "audit", "--strict"], { encoding: "utf8" });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
 });
 
 test("CLI status --offline --json reports all workarounds.json entries", () => {

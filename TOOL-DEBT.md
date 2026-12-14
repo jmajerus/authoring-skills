@@ -39,9 +39,10 @@ extend it instead: add your file to `in`, and widen `cost` or `wanted` if they n
 `node --test` checks the entry's shape, its cost kinds, that its tools are in tools-used.json under its service,
 and that each `in` file exists and names one of its tools.
 
-**Example.** `search_quotes` finds nothing when given the work key that holdings hands out, so the skills retry
-with the work's `quote:<id>`. The step is skipped easily, and skipping it reports "no saved quotes" for a work
-that has some, so the cost includes `silent-miss`:
+**Example.** `search_quotes` finds nothing when given a non-Zotero key from `holdings.quotes.work` (such as
+`calibre:<uuid>` or a book id like `main:412`), so when `holdings` says a work has quotes and that search returns
+none, the skills retry with the work's `quote:<id>` from `keys.quote`. The step is skipped easily, and skipping
+it reports "no saved quotes" for a work that has some, so the cost includes `silent-miss`:
 
 ```json
 {

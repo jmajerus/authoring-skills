@@ -85,9 +85,73 @@ export function formatIssue(entry) {
   return { title, body };
 }
 
+/** Workaround-specific prose cues used alongside dotted/colon identifiers and quoted phrases. */
+const CUE_PHRASES = [
+  "loose-match",
+  "loose match",
+  "looser match",
+  "fallback",
+  "retry",
+  "returns none",
+  "different number",
+  "never report",
+  "never be reported",
+  "count equal to",
+  "there may be more",
+];
+
+const normalizeText = (s) => s.toLowerCase().replace(/`/g, "").replace(/\s+/g, " ");
+
 /**
- * Find skill Markdown files (not symlinks) that mention one of a workaround's tools in backticks
- * without being listed in that workaround's `in` array. Optionally restrict to `onlyFiles` (repo-relative paths).
+ * Extract workaround-specific markers from an entry's `workaround` and `problem` text so `audit`
+ * flags files that appear to carry the workaround itself rather than any unrelated call to the tool.
+ */
+export function extractMarkers(entry) {
+  const toolSet = new Set((entry.tools ?? []).map((t) => t.toLowerCase()));
+  const src = `${entry.workaround ?? ""} ${entry.problem ?? ""}`;
+  const markers = new Set();
+
+  // Dotted or colon-scoped identifiers (e.g. work.id, keys.quote, quote:<id>, holdings.quotes.work).
+  for (const m of src.matchAll(/\b[a-z][a-z0-9_]*[.:][a-z0-9_<>:.-]+/gi)) {
+    const tok = m[0].replace(/[.,;:]+$/, "").toLowerCase();
+    if (!toolSet.has(tok) && tok !== "zotero:" && tok.length >= 5) markers.add(tok);
+  }
+  // Quoted phrases in the workaround text (e.g. "there may be more").
+  for (const m of (entry.workaround ?? "").matchAll(/"([^"]{5,})"/g)) {
+    markers.add(normalizeText(m[1]));
+  }
+  // Recognized workaround cue phrases present in the entry.
+  const norm = normalizeText(src);
+  for (const cue of CUE_PHRASES) {
+    if (norm.includes(cue)) {
+      markers.add(cue);
+      if (cue.includes("-")) markers.add(cue.replace(/-/g, " "));
+      if (cue.includes(" ")) markers.add(cue.replace(/ /g, "-"));
+    }
+  }
+  return [...markers].sort();
+}
+
+/** Classify a workaround entry's action status from its issue field and GitHub issue state/state_reason. */
+export function classifyIssueState(entry, issueInfo, { offline = false } = {}) {
+  const harmful = (entry.cost ?? []).some((c) => HARMFUL_COSTS.has(c));
+  if (!entry.issue) return harmful ? "needs-issue" : "no-issue";
+  if (offline) return "unchecked";
+  if (!issueInfo?.ok) return `error: ${issueInfo?.error ?? "unknown"}`;
+  if (issueInfo.state === "open") return "open";
+  if (issueInfo.state === "closed") {
+    if (issueInfo.state_reason === "completed") return "ready-to-retire";
+    if (issueInfo.state_reason === "not_planned") return "closed-not-planned";
+    if (issueInfo.state_reason === "duplicate") return "closed-duplicate";
+    return "closed-unknown";
+  }
+  return `unknown-state: ${issueInfo.state}`;
+}
+
+/**
+ * Find skill Markdown files (not symlinks) that appear to carry a workaround—a paragraph naming one
+ * of the entry's tools in backticks AND matching a workaround-specific marker—without being listed
+ * in that workaround's `in` array. Optionally restrict to `onlyFiles` (repo-relative paths).
  */
 export function findUnlistedToolUsers(root, entries, onlyFiles) {
   const realRoot = fs.realpathSync(root);
@@ -113,12 +177,31 @@ export function findUnlistedToolUsers(root, entries, onlyFiles) {
 
   const hits = [];
   for (const rel of [...new Set(candidates)].sort()) {
-    const text = fs.readFileSync(path.join(realRoot, rel), "utf8");
+    const paragraphs = fs.readFileSync(path.join(realRoot, rel), "utf8").split(/\n\s*\n/);
     for (const entry of entries) {
       if (entry.in.includes(rel)) continue;
-      const matchedTools = entry.tools.filter((t) => text.includes(`\`${t}\``));
-      if (matchedTools.length) {
-        hits.push({ file: rel, id: entry.id, service: entry.service, tools: matchedTools, issue: entry.issue ?? null });
+      const markers = extractMarkers(entry);
+      if (!markers.length) continue;
+      const matchedTools = new Set();
+      const matchedMarkers = new Set();
+      for (const para of paragraphs) {
+        const paraTools = entry.tools.filter((t) => para.includes(`\`${t}\``));
+        if (!paraTools.length) continue;
+        const norm = normalizeText(para);
+        const paraMarkers = markers.filter((m) => norm.includes(m));
+        if (!paraMarkers.length) continue;
+        for (const t of paraTools) matchedTools.add(t);
+        for (const m of paraMarkers) matchedMarkers.add(m);
+      }
+      if (matchedMarkers.size) {
+        hits.push({
+          file: rel,
+          id: entry.id,
+          service: entry.service,
+          tools: [...matchedTools],
+          markers: [...matchedMarkers].sort(),
+          issue: entry.issue ?? null,
+        });
       }
     }
   }
@@ -164,17 +247,7 @@ function cmdStatus(root, args) {
   const rows = sorted.map((entry) => {
     const harmful = entry.cost.some((c) => HARMFUL_COSTS.has(c));
     const issueInfo = entry.issue && !offline ? fetchIssueState(entry.issue) : null;
-    let action = "open";
-    if (!entry.issue) action = harmful ? "needs-issue" : "no-issue";
-    else if (offline) action = "unchecked";
-    else if (!issueInfo.ok) action = `error: ${issueInfo.error}`;
-    else if (issueInfo.state === "closed") {
-      action = issueInfo.state_reason === "not_planned"
-        ? "closed-not-planned"
-        : issueInfo.state_reason === "duplicate"
-          ? "closed-duplicate"
-          : "ready-to-retire";
-    }
+    const action = classifyIssueState(entry, issueInfo, { offline });
     return {
       id: entry.id,
       service: entry.service,
@@ -199,8 +272,9 @@ function cmdStatus(root, args) {
     const statusTag = r.action === "ready-to-retire" ? "READY TO RETIRE (closed/completed)"
       : r.action === "closed-not-planned" ? "CLOSED NOT PLANNED (drop or re-file)"
         : r.action === "closed-duplicate" ? "CLOSED DUPLICATE (update issue URL)"
-          : r.action === "needs-issue" ? "NEEDS ISSUE (harmful cost)"
-            : r.action;
+          : r.action === "closed-unknown" ? "CLOSED (unknown reason — inspect manually)"
+            : r.action === "needs-issue" ? "NEEDS ISSUE (harmful cost)"
+              : r.action;
     console.log(`- ${r.id} [${r.service}: ${r.tools.join(", ")}]`);
     console.log(`  cost: ${r.cost.join(", ")} · files: ${r.files} · status: ${statusTag}`);
     if (r.issue) console.log(`  issue: ${r.issue}`);
@@ -271,16 +345,16 @@ function cmdAudit(root, args) {
 
   if (markdown) {
     console.log("### Tool-debt notice\n");
-    console.log("The following skill file(s) name a tool that has an open entry in `workarounds.json` but are not in its `in` list. Check whether they carry the workaround (if so, add them to `in`):\n");
-    console.log("| File | Workaround | Tools | Issue |");
+    console.log("The following skill file(s) appear to carry an existing workaround from `workarounds.json` but are not in its `in` list. Check whether they should be added to `in`:\n");
+    console.log("| File | Workaround | Matched clues | Issue |");
     console.log("|---|---|---|---|");
     for (const h of hits) {
-      console.log(`| \`${h.file}\` | \`${h.id}\` (\`${h.service}\`) | ${h.tools.map((t) => `\`${t}\``).join(", ")} | ${h.issue ?? "—"} |`);
+      console.log(`| \`${h.file}\` | \`${h.id}\` (\`${h.service}\`) | ${h.markers.map((m) => `\`${m}\``).join(", ")} | ${h.issue ?? "—"} |`);
     }
   } else {
-    console.log(`Found ${hits.length} skill file(s) naming a workaround tool while not in its \`in\` list:`);
+    console.log(`Found ${hits.length} skill file(s) carrying workaround clues outside \`in\`:`);
     for (const h of hits) {
-      console.log(`- ${h.file} names ${h.tools.join(", ")} (workaround: ${h.id} on ${h.service})`);
+      console.log(`- ${h.file}: ${h.id} (${h.service}; matched ${h.markers.join(", ")})`);
     }
   }
   return strict ? 1 : 0;

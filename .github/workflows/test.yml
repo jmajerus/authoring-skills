@@ -26,7 +26,7 @@ jobs:
       - name: Tool-debt notice for changed skills
         if: github.event_name == 'pull_request'
         run: |
-          out=$(node scripts/tool-debt.mjs audit --base "origin/${{ github.base_ref }}" --markdown)
+          out=$(node scripts/tool-debt.mjs audit --base "origin/${GITHUB_BASE_REF}" --markdown)
           if [ -n "$out" ]; then
             printf '%s\n' "$out" >> "$GITHUB_STEP_SUMMARY"
           fi
