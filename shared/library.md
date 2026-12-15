@@ -85,8 +85,9 @@ equation is garbled in extracted text.
 - A phrase search fails if one word differs. To find a passage whose wording you are unsure of,
   search for two or three short runs (four to six words) from different parts of it.
 - Each `search_corpus` hit names its book's `shelves`. The result's `has_more` says whether
-  more hits follow; to get them, search again with `offset` set to its `next_offset`. Say the
-  library has nothing more on a topic only when `has_more` is false.
+  more hits follow; to get them, search again with `offset` set to its `next_offset`. A false
+  `has_more` means only that this query and its filters have no more hits. Before saying the
+  library has nothing more on a topic, search other phrasings too.
 - A common word alone ("blame") finds fiction, scripture, and software manuals. Pair it with a
   second word, or use `shelf`, before reading anything.
 - `find_work` searches titles and creators, not subjects. A topic is found through
