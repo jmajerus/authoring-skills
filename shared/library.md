@@ -61,8 +61,25 @@ words as the file has them, but nothing has checked your copy. Label them that w
 
 `file_page` is the position in the book's or paper's file, the number `search_corpus`,
 `read_book`, `search_papers`, and `read_paper` work in. `page_label` is the number printed on
-the page, the only one a reader can look up. They are never interchangeable. An EPUB or MOBI
-has no printed pages (`page_kind: "location"`), so it is cited by chapter, from `section`.
+the page, the only one a reader can look up. They are never interchangeable, and a `file_page`
+is never cited.
+
+Some sources have no printed pages: an EPUB or MOBI (`page_kind: "location"`), and also a PDF
+converted from one or printed from a web page. `label_source` (on `verify` answers, anchors, and the
+outlines' `page_labels.source`) says where a source's page labels come from: `pinned` (checked with
+`pin_page_labels`), `pdf` (the PDF's own labels), `inferred` (from its folios), `zotero_pages`, `file`
+(only file positions: `page_label` is null until someone pins the numbering), or `unpaginated` (no
+printed pages). A quote from a source without printed pages is cited by its place in the outline:
+`chap. 7`, `sec. 7.2`, or `sec. Introduction`; with no outline either, by the work alone.
+
+When `add_quote` saves from a book or paper with text, pass `file_page` (where the check starts
+looking) and leave out `page_label` unless you checked the printed number yourself with `render_page`;
+the source's own printed page is used when it has one. A verified passage is always saved: when the
+pages given don't fit, its `warnings` say what was used instead. Flags tell you what to check before
+citing: `unverified_page` (a PDF whose numbering isn't pinned: check a page with `render_page`, then
+`pin_page_labels` with `file_page` and `page_label`, or `unpaginated: true` if it prints no numbers),
+`page_disagrees` (the page given disagrees with the source's numbering), and `unpaginated` (no pages
+or outline: cite the work alone).
 
 For PDFs (both books and papers), `get_book_outline` and `get_paper_outline` report
 `page_labels` (where the labels come from, any inferred numbering, and a suggested pin) and, on
@@ -172,7 +189,8 @@ set to publish comments.
 Give each passage the same four things, so the person can find it and knows what it is worth:
 
 - the work, by author and title as the book gives them
-- the place: printed page (`p. 145`) or chapter for an e-book, never a `file_page` alone
+- the place: printed page (`p. 145`), or chapter or section for a source with no printed pages
+  (`chap. 7`, `sec. Introduction`; `cite_quote`'s `locator_text`), never a `file_page` alone
 - its standing: verified, transcribed, or read and not saved
 - the id to pick it up with: the quote id, or the book id / paper key and `file_page`
 

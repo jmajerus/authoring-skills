@@ -69,14 +69,18 @@ For each chosen passage:
    (the complete thought the cited words belong to, as
    [library.md](library.md#how-much-to-save) describes; it may be longer than
    what the draft quotes), `file_page` = the `file_page` `read_book` reported
-   (the position in the file, where the check starts looking; the printed page
-   to cite, `page_label`, comes back from the book),
+   (the position in the file, where the check starts looking; the place to
+   cite comes back from the book: its printed page, or its chapter or section
+   when it has no printed pages; leave `page_label` out unless you checked the
+   printed number with `render_page`),
    `tags: ["project:<project>", <themes>]`, `comment` = what the passage does
    in the author's argument and in the piece, and `request_id` = `<slug>-<n>`, so a
    retry doesn't save it twice. When nothing is saved, the error lists the
    closest passages: quote again from those; never save altered text. A
    status other than `verified` means the words weren't checked against the
-   book; say so before using the quote.
+   book; say so before using the quote. Read the answer's `warnings`: they say
+   when a page given wasn't used, or was kept unverified (flag
+   `unverified_page`: check it before citing the page).
 2. quote-mcp's `cite_quote` with the quote id. Keep `quote` (the prose text
    to put in the draft), `csl`, `locator`, `position`, `citekey`, `book`
    (corpus-mcp's record of the book: `book_id`, `citekey`, `citekey_source`,
@@ -144,9 +148,11 @@ Start from [template.md](template.md). Rules:
   with the citation. Run-in quotes (inside a sentence) must also be saved
   quotes, with the marker just before the paragraph, and may likewise quote
   a run of the saved text.
-- **Citations.** `[@key, <locator>]`. PDFs: `p. <page_label>` (or `cite_quote`'s
-  `locator_text`). EPUB and MOBI: `chap. <n>` from `position.section`, never a
-  location number. When the book is a collection ("Complete Works"), name the
+- **Citations.** `[@key, <locator>]`, with `cite_quote`'s `locator_text` as the
+  locator (its `pandoc` field has the whole citation): `p. 44` or `pp. 44–45` for
+  a printed page; `chap. 7`, `sec. 7.2`, or `{sec. Introduction}` (braced for
+  Pandoc) for a source with no printed pages; and `[@key]` alone when it has no
+  locator. Never a `file_page` or location number. When the book is a collection ("Complete Works"), name the
   work in the prose or the footnote, since the citation names only the book.
 - **Footnotes.** One for each quote, for the reader: the work, chapter or
   page, edition, and anything an editor should know (such as "EPUB: cited by
