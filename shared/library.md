@@ -70,7 +70,7 @@ that way until `add_quote` saves them as `verified`.
 - A reading is named by its entry's `reading` (`reading:<uuid>`). Pass it as `reading` to
   `readings-mcp` tools and as `work` to `add_quote`. A filed reading's Zotero key or citekey
   works too, but for an excerpt always pass the reading's own key: the parent book's key may
-  stand for several excerpts. `search_readings` names each result by its `key`.
+  stand for several excerpts. `search_readings` names each result's reading by its `reading`.
 - A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, `reading:<uuid>`
   (a reading not filed in Zotero, with `cannot_cite` holding `not_in_zotero`), or
   `quote:<id>`. Every holdings tool takes any key the work has; `get_work` with an excerpt's
@@ -84,9 +84,8 @@ that way until `add_quote` saves them as `verified`.
 ## Two page numbers
 
 `file_page` is the position in the work's file, the number `search_corpus`, `read_book`,
-`search_papers`, `read_paper`, and `search_readings` work in (`read_reading` takes it as
-`start_page` and `end_page`). `page_label` is the number printed on
-the page, the only one a reader can look up. They are never interchangeable, and a `file_page`
+`search_papers`, `read_paper`, `search_readings`, and `read_reading` work in. `page_label` is
+the number printed on the page, the only one a reader can look up. They are never interchangeable, and a `file_page`
 is never cited.
 
 Some sources have no printed pages: an EPUB or MOBI (`page_kind: "location"`), and also a PDF
@@ -100,7 +99,7 @@ printed pages). A quote from a source without printed pages is cited by its plac
 A reading in HTML, Markdown, EPUB, or DOCX never has printed pages (`label_source:
 "unpaginated"`, `page_label` always null): its `file_page` counts blocks of text, not pages.
 Cite it by its section; when its `section` is null, by paragraph (`para. 12`, from
-`para_num`). A PDF reading follows the PDF rules above. Whatever the source, when
+`paragraph`). A PDF reading follows the PDF rules above. Whatever the source, when
 `page_label` is null there is no page to cite, and `file_page` never stands in for one.
 
 When `add_quote` saves from a work with text, pass `file_page` (where the check starts
@@ -112,13 +111,12 @@ citing: `unverified_page` (a PDF whose numbering isn't pinned: check a page with
 `page_disagrees` (the page given disagrees with the source's numbering), and `unpaginated` (no pages
 or outline: cite the work alone).
 
-For PDFs (both books and papers), `get_book_outline` and `get_paper_outline` report
-`page_labels` (where the labels come from, any inferred numbering, and a suggested pin) and, on
-papers, `text_quality` (dropped ligatures or characters with no text). Use `render_page` to
-inspect a PNG of a PDF page whenever printed page numbers look off or a figure, table, or
-equation is garbled in extracted text (`render_page` works on a PDF reading too).
-`get_reading_outline` gives a reading's `label_source`, its `format`, and for an excerpt its
-`excerpt_range`.
+For PDFs (books, papers, and readings), `get_book_outline`, `get_paper_outline`, and
+`get_reading_outline` report `page_labels` (where the labels come from, any inferred numbering,
+and a suggested pin) and, on papers and readings, `text_quality` (dropped ligatures or
+characters with no text). Use `render_page` to inspect a PNG of a PDF page whenever printed
+page numbers look off or a figure, table, or equation is garbled in extracted text.
+`get_reading_outline` also gives a reading's `format`, `coverage`, and `excerpt_range`.
 
 ## Searching
 
@@ -129,24 +127,21 @@ equation is garbled in extracted text (`render_page` works on a PDF reading too)
   double quotes, `*` prefix matching, ligature-tolerant matching, and `advanced: true` for FTS5
   (`OR`, `NOT`, `NEAR()`). Narrow with `paper`, `author`, `venue`, `item_type`, `year_from`, or
   `year_to`.
-- `search_readings` searches the readings' text: words ANDed, phrases in double quotes. It
-  returns readings, not hits: `total` counts readings, and each has up to three `matches`
-  (`excerpt`, `file_page`, `section`, `para_num`). There is no `offset`; raise `limit` (up to
-  50) for more readings. Narrow with `author`, `venue`, `year`, `item_type`, `format`, or
-  `coverage` (`excerpt` for the scanned chapters of shelf books). With no `query`, it lists
-  the readings the filters match.
-- `search_readings` cannot search inside one reading. For a filed reading pass its Zotero
-  item key as `zotero_key`, for an unfiled one a distinctive run of its `title`, and keep only
-  the result whose `key` is the reading's. Even then it shows three matches at most, so three
-  matches say only that the reading treats the words, not how often: for anything longer than
-  a short article, read the sections `get_reading_outline` lists rather than counting matches.
+- `search_readings` searches every reading's text the same way: words ANDed, phrases in double
+  quotes, and `advanced: true` for FTS5. Each result is one passage (`snippet`, with the
+  matched words in «»), named by its `reading`, with `file_page`, `section`, and `paragraph`.
+  Narrow with `reading` (one reading), `author`, `venue`, `year_from`, `year_to`, `item_type`,
+  `format`, or `coverage` (`excerpt` for the scanned chapters of shelf books); `zotero_key` set
+  to a shelf book's item key finds its excerpts. With no `query`, it lists the readings the
+  filters match.
 - A result from any search is a snippet. Never report what an author says from a snippet:
-  `read_book`, `read_paper`, or `read_reading` a page (or a few blocks) either side first, so you know where the sentences begin
-  and end and whether the author is stating a view or arguing against it.
+  `read_book`, `read_paper`, or `read_reading` a page (or a few paragraphs) either side first,
+  so you know where the sentences begin and end and whether the author is stating a view or
+  arguing against it.
 - A phrase search fails if one word differs. To find a passage whose wording you are unsure of,
   search for two or three short runs (four to six words) from different parts of it.
-- Each `search_corpus` hit names its book's `shelves`. The result's `has_more` says whether
-  more hits follow; to get them, search again with `offset` set to its `next_offset`. A false
+- Each `search_corpus` hit names its book's `shelves`. A result's `has_more` (on all three
+  text searches) says whether more hits follow; to get them, search again with `offset` set to its `next_offset`. A false
   `has_more` means only that this query and its filters have no more hits. Before saying the
   library has nothing more on a topic, search other phrasings too.
 - A common word alone ("blame") finds fiction, scripture, and software manuals. Pair it with a
@@ -191,19 +186,30 @@ filing keeps the same key, so a piece never waits for it. A reading whose `canno
 cite the reading.
 
 - **A scanned excerpt** (`coverage: "excerpt"`) is part of a book, never a work of its own:
-  do not file it. Cite it as its book, by the book's citekey and the printed page. If holdings
-  shows it as a `reading:<uuid>` work, it is not yet linked to its book; say so in the
-  handover, because linking it is the owner's step.
+  never add it to Zotero. Cite it as its book, by the book's citekey and the printed page. If
+  holdings shows it as a `reading:<uuid>` work, it is not yet linked to its book: find the
+  book with `find_work`, and if it is in Zotero, `pin_citekey` with `reading`, `zotero_key` =
+  the item key from the book's `zotero:<library>/<key>`, and `relation: "excerpt_of"`. Pass no
+  `citekey`: the book's own key stays as it is. If the book is not in Zotero, say so in the
+  handover and leave the excerpt unlinked.
 - **With `file_reading` in the session** (the `authoring-ext` portal): call it with
   `readings: [<reading key>]` and run the calls it returns, in order, putting the key
-  `zotero_add_item` returned wherever a call says `<the key zotero_add_item returned>`.
-- **Without it**: `zotero_add_item` with `source` = the `csl` item from readings-mcp's
-  `cite_passage` as JSON, without its `id`; `source_type: "csl_json"`; `collections:
-  ["Readings MCP/Staging"]`; `create_missing_collections: true`; and `attach_mode: "none"` (the
-  file stays in readings-mcp). Then `zotero_update_item` on the new item: add a line
-  `Reading-ID: reading:<uuid>` to `extra`, keeping what `extra` already holds, and set
-  `fields: {citation_key: <the reading's citekey>}`. readings-mcp and holdings link the item at
-  their next Zotero sync.
+  `zotero_add_item` returned wherever a call says `<the key zotero_add_item returned>`. Then
+  `pin_citekey` as in the last step below.
+- **Without it**, three calls:
+  1. `zotero_add_item` with `source` = the `csl` item from readings-mcp's `cite_passage` as
+     JSON, without its `id`; `source_type: "csl_json"`; `collections: ["Readings
+     MCP/Staging"]`; `create_missing_collections: true`; and `attach_mode: "none"` (the file
+     stays in readings-mcp).
+  2. `zotero_update_item` on the new item: add a line `Reading-ID: reading:<uuid>` to `extra`,
+     keeping what `extra` already holds, and set `fields: {citation_key: <the reading's
+     citekey>}`. The renderer finds a work's entry by its Zotero citekey, and the `Reading-ID`
+     line lets the link be rebuilt.
+  3. `pin_citekey` with `reading`, `zotero_key` = the new item's key, and `citekey` = the
+     reading's citekey. Its `zotero_state` says whether the filing is complete: `matched`
+     means it is. Otherwise `zotero_note` says what is wrong (the item's citekey differs, it
+     is not in the mirror yet, or its `extra` lacks the `Reading-ID` line); fix that and call
+     `pin_citekey` again with the same arguments to recheck.
 
 ## How much to save
 
@@ -257,7 +263,8 @@ Give each passage the same four things, so the person can find it and knows what
 
 - the work, by author and title as the book gives them
 - the place: printed page (`p. 145`), or chapter, section, or paragraph for a source with no
-  printed pages (`chap. 7`, `sec. Introduction`, `para. 12`; `cite_quote`'s `locator_text`),
+  printed pages (`chap. 7`, `sec. Introduction`, `para. 12`; `cite_quote`'s `locator_text`, or
+  for a reading's passage not saved, readings-mcp `cite_passage`'s),
   never a `file_page` alone
 - its standing: verified, transcribed, or read and not saved
 - the id to pick it up with: the quote id, or the book id / paper key / reading key and

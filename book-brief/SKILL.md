@@ -46,7 +46,8 @@ whole brief and decide before reading:
 - **Read in full:** the preface or introduction, the conclusion, and the one or two chapters that
   carry the central claim (or the chapters the person specifically asked about).
 - **Sample:** the opening and closing pages of the remaining chapters, or the sections where
-  `search_corpus` with `book_id` set shows the book's key terms clustering.
+  `search_corpus` with `book_id` set (or `search_readings` with `reading`, for an excerpt)
+  shows the book's key terms clustering.
 - **Skip:** appendices, notes, or chapters outside the person's question.
 
 Keep track of exactly which sections were read in full, sampled, or taken from the outline alone.

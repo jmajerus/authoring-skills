@@ -65,9 +65,9 @@ The best evidence for a missing work is that the owner's own books and papers ke
 2. In each, find what it cites on the topic. `get_book_outline`, `get_paper_outline`, or
    `get_reading_outline` shows whether it has a bibliography, references, or notes section.
    Those sections run to hundreds of entries, so do not read them through: `search_corpus`
-   with `book_id` (or `search_papers` with `paper`) and the topic's words finds the entries
-   whose titles carry them, and the passages you read in step 1 name the authors the work
-   argues with. A reading's notes are short enough to read with `read_reading` by `section`.
+   with `book_id` (or `search_papers` with `paper`, or `search_readings` with `reading`) and
+   the topic's words finds the entries whose titles carry them, and the passages you read in
+   step 1 name the authors the work argues with.
 3. For each cited work, `find_work` with `author` and a word from the title. Held in any form
    means it is not a gap.
 

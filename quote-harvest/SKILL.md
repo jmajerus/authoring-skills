@@ -52,14 +52,12 @@ subject shows which concepts they collect under.
 `text_quality` — or `get_reading_outline` for a reading) first. Then choose by the size of
 the job:
 
-- **A theme in a long book or paper.** `search_corpus` with `book_id` (or `search_papers` with
-  `paper`) and several phrasings, then `read_book` or `read_paper` the sections where hits
-  cluster. `search_readings` cannot search inside one reading (see
-  [library.md](library.md#searching)), so for a long reading pick the sections from its outline
-  and read those.
+- **A theme in a long book, paper, or reading.** `search_corpus` with `book_id` (or
+  `search_papers` with `paper`, or `search_readings` with `reading`) and several phrasings,
+  then `read_book`, `read_paper`, or `read_reading` the sections where hits cluster.
 - **The whole of a short book, a paper, a reading, or named chapters.** `read_book`,
   `read_paper`, or `read_reading` by `section` or page range, with `max_chars` up to 40000,
-  following "Continue with file_page" (`next_page` for a reading) to the end.
+  following "Continue with file_page" (`next_file_page` for a reading) to the end.
 
 Skip front matter, the index, notes, and the bibliography. Keep track of what you read. A
 book of four hundred pages read through twelve search hits has not been read, and the

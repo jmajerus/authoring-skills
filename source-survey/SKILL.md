@@ -48,9 +48,9 @@ more than one discipline behind it, and that is worth saying.
 paper; note venue and year when several papers cluster on the topic.
 
 **Readings.** `search_readings` for each phrasing with `limit: 20`: the owner's articles, web
-pages, essays, and reports, and scanned chapters of shelf books. Each result is one reading
-with up to three matches. Note venue and year as for papers, and for an excerpt
-(`coverage: "excerpt"`) its `excerpt_range`.
+pages, essays, and reports, and scanned chapters of shelf books. Group the hits by reading
+(`reading`); note venue and year as for papers, and for an excerpt (`coverage: "excerpt"`)
+its `excerpt_range`.
 
 **The catalogue.** `find_work` with the topic's main word as `query` finds works with the word
 in the title. This is the only way to find works that have neither text nor quotes.
@@ -58,7 +58,7 @@ in the title. This is the only way to find works that have neither text nor quot
 ## 3. Read before you report
 
 For the five to eight books, papers, or readings with the most promising hits, `read_book`,
-`read_paper`, or `read_reading` a page (or a few blocks) either side of the best one (checking
+`read_paper`, or `read_reading` a page (or a few paragraphs) either side of the best one (checking
 `get_paper_outline` or `get_reading_outline` before reporting a printed page number). Drop any that only mention the topic in passing or use the word in
 another sense. From what you read, choose the passages worth reporting: a complete thought
 that says something a writer could build on.

@@ -25,7 +25,7 @@ search your tool list for the last word before giving up.
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `cite_passage`, `pin_citekey`, `list_shelves`, `list_books` |
 | papers | What do the indexed papers' PDFs say? | `search_papers`, `read_paper`, `get_paper_outline`, `cite_passage`, `render_page` |
-| readings | What do the owner's articles, web pages, and scanned chapters say? | `search_readings`, `read_reading`, `get_reading_outline`, `cite_passage` |
+| readings | What do the owner's articles, web pages, and scanned chapters say? | `search_readings`, `read_reading`, `get_reading_outline`, `cite_passage`, `pin_citekey` |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term` |
 | zotero | Is the work catalogued? | `zotero_search_items`, `zotero_add_item`, `zotero_get_item_metadata` |
@@ -80,9 +80,10 @@ term in an answer carries the `key` to reuse.
 ## 2. Gather
 
 Run `search_corpus`, `search_papers`, and `search_readings` with several phrasings, then
-`read_book`, `read_paper`, or `read_reading` a page or two (or a few blocks) either side of
+`read_book`, `read_paper`, or `read_reading` a page or two (or a few paragraphs) either side of
 each good hit so you know where sentences begin and end and what the author was arguing (check
-`get_paper_outline` or `get_reading_outline` before quoting a printed page number). Search results are snippets; never quote from a snippet.
+`get_paper_outline` or `get_reading_outline` before quoting a printed page number). Search
+results are snippets; never quote from a snippet.
 
 For paper books, `search_quotes` by `concept` returns the transcribed quotes with their
 grade and flags. Prefer grade A. A flag of `ocr_suspect` or `no_locator` is worth mentioning
@@ -136,7 +137,7 @@ were found; it shows both, so correct yours and try again.
 Then `cite_quote` for every quote, new and old, and keep its `quote`, `pandoc`, `citekey`,
 `locator_text`, `position`, and `warnings`. For each new book call `cite_passage` once with
 the same `file_page`; its `bibtex` is what you file. For each reading that is not in Zotero,
-call readings-mcp's `cite_passage` once with `reading` = its key and `quote` = the saved text;
+call readings-mcp's `cite_passage` once with `reading` = its key and the same `file_page`;
 its `csl` item is what you file, and its `citekey` is the one to cite.
 
 ## 5. File the books
@@ -288,9 +289,8 @@ of the reply are your last check:
 - `bibliography` says where each citekey's entry came from (`zotero`, `corpus`, or `author`)
   and lists any that are `missing` or `ambiguous`. A missing key renders as a raw `[@…]`:
   fix the key or file the book. A key from `corpus` is a book the catalogue doesn't have yet. For a
-  book you filed in step 5 that should not happen once `zotero_state` was `matched`, so
-  mention it in the handover. A reading filed in step 5 can be `missing` until holdings next
-  syncs Zotero; render again later, and say so in the handover if it still is.
+  book or reading you filed in step 5 that should not happen once `zotero_state` was
+  `matched`, so mention it in the handover.
 
 Read the Markdown render through once. Look for a doubled title and reference-list entries
 that will embarrass the owner.

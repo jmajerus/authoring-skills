@@ -94,9 +94,9 @@ For each chosen passage:
    same `file_page`, for the filing data: `bibtex`, `isbn`, `proposed_citekey`, and
    its `warnings`. If citing a Zotero edition, also obtain that edition's
    BibTeX record for the bibliography. Once per reading, readings-mcp's
-   `cite_passage` with `reading` = its key and `quote` = the saved text, for
+   `cite_passage` with `reading` = its key and the same `file_page`, for
    its `csl` item (the bibliography entry, with the citekey as `id`),
-   `citekey`, and `citekey_source`.
+   `citekey`, `citekey_source`, and `warnings`.
 4. Settle the citekey (below).
 
 #### Citekeys and Zotero filing
