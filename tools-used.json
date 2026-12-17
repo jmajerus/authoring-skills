@@ -3,6 +3,7 @@
     "holdings-mcp": ["find_work", "get_work"],
     "corpus-mcp": ["search_corpus", "read_book", "get_book_outline", "cite_passage", "pin_citekey", "list_shelves", "list_books", "find_open_books", "render_page", "list_tags", "get_tag_vocabulary", "vocabulary_report", "tagging_worklist", "propose_tags", "add_provisional_term", "pin_page_labels"],
     "papers-mcp": ["search_papers", "read_paper", "get_paper_outline", "cite_passage", "render_page", "pin_page_labels", "intake_worklist", "upload_worklist", "calibre_worklist", "identify_paper", "file_paper", "file_uploads", "file_calibre_papers", "refresh"],
+    "readings-mcp": ["search_readings", "get_reading_outline", "read_reading", "cite_passage", "render_page", "pin_citekey", "file_reading"],
     "quote-mcp": ["search_quotes", "get_quote", "get_concept", "list_concepts", "add_quote", "cite_quote", "propose_quote_fix", "worklist", "update_quote", "delete_quote"],
     "terminology-mcp": ["search_terms", "get_term", "get_graph", "list_sets", "list_schemes", "get_term_collections", "validate_term", "propose_term"],
     "zotero-mcp": ["zotero_search_items", "zotero_get_item_metadata", "zotero_add_item", "zotero_update_item", "zotero_write_capabilities", "zotero_search_collections", "zotero_get_collection_items", "zotero_set_item_collections", "zotero_attach_file", "zotero_batch_update"],

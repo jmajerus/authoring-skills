@@ -42,8 +42,17 @@ const bibliography = [];
 for (const file of field("bibliography")) {
   const full = path.resolve(dir, file);
   if (!fs.existsSync(full)) { bibliography.push({ file, missing: true }); continue; }
+  const text = fs.readFileSync(full, "utf8");
+  // A CSL JSON bibliography (readings' entries, from readings-mcp's cite_passage) is a list of items keyed by id.
+  if (/\.json$/i.test(file)) {
+    let items;
+    try { items = JSON.parse(text); } catch { bibliography.push({ file, unreadable: true }); continue; }
+    bibliography.push({ file });
+    for (const item of Array.isArray(items) ? items : [items]) if (item?.id) bibKeys.add(String(item.id));
+    continue;
+  }
   bibliography.push({ file });
-  for (const m of fs.readFileSync(full, "utf8").matchAll(/@\w+\s*\{\s*([^,\s]+)\s*,/g)) bibKeys.add(m[1]);
+  for (const m of text.matchAll(/@\w+\s*\{\s*([^,\s]+)\s*,/g)) bibKeys.add(m[1]);
 }
 
 // Block quotes, each with the marker on the line before it (if any).
@@ -148,6 +157,6 @@ const report = {
   pandoc,
 };
 report.ok = quotes.every((q) => !q.problem) && !report.unmarked_block_quotes.length && !report.missing_from_bibliography.length &&
-  !unpinned.length && bibliography.every((b) => !b.missing) && (!pandoc.ran || (pandoc.exit === 0 && !pandoc.warnings.length));
+  !unpinned.length && bibliography.every((b) => !b.missing && !b.unreadable) && (!pandoc.ran || (pandoc.exit === 0 && !pandoc.warnings.length));
 console.log(JSON.stringify(report, null, 2));
 process.exit(report.ok ? 0 : 1);

@@ -1,14 +1,15 @@
 ---
 name: cited-article
-description: Write an article, essay, or book chapter or section that quotes books from the Calibre libraries through the Corpus and Quote MCP tools, for any writer, not only editors. Each passage is saved as a verified quote and cited with a footnote; books not yet in Zotero are filed to a staging collection. Hands over an editable Markdown source and a formatted copy anyone can read. Use when asked to write, outline, check, or format a piece that quotes or cites books in the corpus, such as "write a short piece quoting my books on X".
+description: Write an article, essay, or book chapter or section that quotes books from the Calibre libraries, and the owner's saved articles, web pages, and scanned chapters, through the Corpus, Readings, and Quote MCP tools, for any writer, not only editors. Each passage is saved as a verified quote and cited with a footnote; works not yet in Zotero are filed to a staging collection. Hands over an editable Markdown source and a formatted copy anyone can read. Use when asked to write, outline, check, or format a piece that quotes or cites books in the corpus, such as "write a short piece quoting my books on X".
 ---
 
 # Cited article
 
 The agent finds, checks, files, drafts, and formats. Books are searched and
-read with the Corpus MCP tools (corpus-mcp); quotes are saved and cited with
-the Quote MCP tools (quote-mcp), which check each one against the book's text
-through corpus-mcp. Filing data and citekey pins stay in corpus-mcp. The human picks the
+read with the Corpus MCP tools (corpus-mcp); the owner's articles, web pages,
+documents, and scanned book chapters (readings) with the Readings MCP tools
+(readings-mcp); quotes are saved and cited with the Quote MCP tools
+(quote-mcp), which check each one against the work's text. Filing data and citekey pins stay in corpus-mcp. The human picks the
 passages, edits the prose, and publishes. Two files come out:
 
 - `<slug>.md`, the **source**: Markdown with citekeys (`[@key, chap. 2]`)
@@ -32,7 +33,7 @@ given explicitly wins. Defaults:
 | `form` | `article` | `article`: a short piece, 600–900 words. `chapter`: a book chapter or section, 3,000–8,000 words, outlined and approved before any prose (see [Chapters](#chapters)). |
 | `draft` | `full` | `full`: finished prose. `outline`: headings, placed quotes with citations, and bullet notes on what each section argues; no prose. |
 | `file` | `auto` | `auto`: file books that are not in Zotero into the staging collection. `ask`: show the BibTeX and wait for the human to file them. `off`: don't file; keys stay unpinned. |
-| `staging` | `Corpus MCP/Staging` | Zotero collection path for newly filed books. |
+| `staging` | `Corpus MCP/Staging` | Zotero collection path for newly filed books. Readings go to readings-mcp's own staging collection ([library.md](library.md#filing-a-reading)). |
 | `bib` | `generate` | `generate`: write `references.bib` beside the draft. A path: a bibliography shared with other pieces, such as a book's other chapters. Add entries for books missing from it at the end, never changing existing ones; if the file says it's generated (a Better BibTeX or Zotero export header), only report what's missing. |
 | `project` | the draft's slug | Quote tag, saved as `project:<value>`. For a chapter, use the book's project and the chapter both: `project:<book>` and `project:<book>/<slug>`. |
 | `candidates` | `5` | Passages to offer at the gather checkpoint. For a chapter, per section: `3`. |
@@ -54,10 +55,12 @@ and whether there's a shared bibliography to use.
 
 ### 2. Gather
 
-`search_corpus` with several phrasings, then `read_book` around the best hits
-until each passage's sentence boundaries and context are clear. Offer
-`candidates` passages, each with: the book, its chapter (`section`) or printed
-page, the passage, a line of context either side, and why it fits.
+`search_corpus` and `search_readings` with several phrasings, then
+`read_book` or `read_reading` around the best hits until each passage's
+sentence boundaries and context are clear. Offer `candidates` passages, each
+with: the work, its chapter or section (`section`) or printed page, the
+passage, a line of context either side, and why it fits. For a scanned
+excerpt of a book (`coverage: "excerpt"`), name the book.
 
 **Checkpoint: the human chooses passages** (or asks for more, or brings their own).
 
@@ -65,10 +68,12 @@ page, the passage, a line of context either side, and why it fits.
 
 For each chosen passage:
 
-1. quote-mcp's `add_quote` with `work` = the book id (`main:42`), the text
+1. quote-mcp's `add_quote` with `work` = the book id (`main:42`) or the
+   reading's key (`reading:<uuid>`), the text
    (the complete thought the cited words belong to, as
    [library.md](library.md#how-much-to-save) describes; it may be longer than
-   what the draft quotes), `file_page` = the `file_page` `read_book` reported
+   what the draft quotes), `file_page` = the `file_page` `read_book` or
+   `read_reading` reported
    (the position in the file, where the check starts looking; the place to
    cite comes back from the book: its printed page, or its chapter or section
    when it has no printed pages; leave `page_label` out unless you checked the
@@ -88,7 +93,14 @@ For each chosen passage:
 3. Once per book, corpus-mcp's `cite_passage` with `book.book_id` and the
    same `file_page`, for the filing data: `bibtex`, `isbn`, `proposed_citekey`, and
    its `warnings`. If citing a Zotero edition, also obtain that edition's
-   BibTeX record for the bibliography.
+   BibTeX record for the bibliography. Once per reading that is not an
+   excerpt, readings-mcp's `cite_passage` with `reading` = its key and the
+   same `file_page`, for its `csl` item (the bibliography entry, with the
+   citekey as `id`), `citekey`, `citekey_source`, and `warnings`. A scanned
+   excerpt (`coverage: "excerpt"`) is never cited as a reading: once per
+   book, take the book's BibTeX record from Zotero instead
+   (`zotero_get_item_metadata` with the item key from the book's
+   `zotero:<library>/<key>` and `format: "bibtex"`).
 4. Settle the citekey (below).
 
 #### Citekeys and Zotero filing
@@ -134,6 +146,20 @@ For each chosen passage:
   - `off`: use `proposed_citekey` and list it under `corpus-unpinned` in the
     draft's front matter.
 
+- **A scanned excerpt** (`coverage: "excerpt"`): cite it as its book, by
+  the book's citekey (`get_work` with the excerpt's `reading:<uuid>` returns
+  the book). Never file it. If it is not yet linked to its book, link it as
+  [library.md](library.md#filing-a-reading) describes; if the book is not in
+  Zotero, it has no citekey, so say so and leave the passage out.
+- **Any other reading**: use readings-mcp `cite_passage`'s `citekey`. If
+  the reading is not in Zotero (holdings keys it `reading:<uuid>`), by `file`:
+  - `auto`: look first, as for a book (step 1 above), then file it as
+    [library.md](library.md#filing-a-reading) describes. If writing fails,
+    continue as `ask`.
+  - `ask`: give the human its `csl` item and wait.
+  - `off`: when `citekey_source` is `proposed`, list the key under
+    `corpus-unpinned`.
+
 Never move items out of staging, delete Zotero items, or replace a pinned key
 (`pin_citekey` `replace`). Moving items out of staging is the human's review step.
 
@@ -150,28 +176,33 @@ Start from [template.md](template.md). Rules:
   a run of the saved text.
 - **Citations.** `[@key, <locator>]`, with `cite_quote`'s `locator_text` as the
   locator (its `pandoc` field has the whole citation): `p. 44` or `pp. 44–45` for
-  a printed page; `chap. 7`, `sec. 7.2`, or `{sec. Introduction}` (braced for
-  Pandoc) for a source with no printed pages; and `[@key]` alone when it has no
-  locator. Never a `file_page` or location number. When the book is a collection ("Complete Works"), name the
+  a printed page; `chap. 7`, `sec. 7.2`, `{sec. Introduction}` (braced for
+  Pandoc), or `para. 12` for a source with no printed pages; and `[@key]` alone
+  when it has no locator. Never a `file_page` or location number. When the book is a collection ("Complete Works"), name the
   work in the prose or the footnote, since the citation names only the book.
 - **Footnotes.** One for each quote, for the reader: the work, chapter or
   page, edition, and anything an editor should know (such as "EPUB: cited by
-  chapter"). Keep quote and book ids out of footnotes; the marker carries them.
-- **Front matter.** `title`, `bibliography: references.bib`,
+  chapter", or "web page: cited by section"). Keep quote and book ids out of footnotes; the marker carries them.
+- **Front matter.** `title`, `bibliography: references.bib` (or
+  `[references.bib, readings.json]` when the piece cites readings),
   `link-citations: true`, and `corpus-project: <project>`. Add
   `corpus-unpinned: [keys]` only when some keys aren't pinned.
 - **Bibliography.** With `bib=generate`, write `references.bib` from each
   book's `cite_passage` `bibtex` (call it again after pinning so the entry
   carries the pinned key), or from the selected Zotero edition's BibTeX when
   citing that edition, one entry per book. With a path, follow the `bib` switch
-  rules above for adding or reporting missing entries.
+  rules above for adding or reporting missing entries. An excerpt's book goes
+  in `references.bib` like any other book, from its Zotero BibTeX. Other
+  readings go in `readings.json` beside the draft whatever `bib` says: a JSON
+  list of each reading's `csl` item, one per reading, which Pandoc reads as it
+  reads a `.bib` file.
 - **Outline** (`draft=outline`): the same front matter, headings, markers,
   quotes, and citations, with bullet notes in place of prose.
 
 Then run Verify and Format, and hand over:
 
 - where both files are, with the formatted copy named first as the one to read
-- its quotes: book, chapter or page, and citekey
+- its quotes: work, chapter, section, or page, and citekey
 - what was filed to Zotero staging, and anything there that needs review
 - any unpinned keys
 - how to edit, in plain words: "Edit `<slug>.md`. The bracketed codes such as

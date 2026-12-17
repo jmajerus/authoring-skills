@@ -1,12 +1,12 @@
 ---
 name: portal-article
-description: Write a standalone article or essay from the owner's own library through the Authoring Portal MCP servers (holdings, corpus, papers, quote, terminology, zotero, iasp). Finds a topic the library can support, mixes passages checked against e-books and indexed paper PDFs with quotes already transcribed from paper books, files uncatalogued books to Zotero staging, marks the piece up with IASP blocks, and renders it to HTML, Markdown, Ghost, PDF, and EPUB. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, read_paper, add_quote, cite_quote, render_document) and the person asks for an article, essay, blog post, or demonstration piece drawn from their books, papers, quotes, or reading notes, even if they name no topic and never say "skill". For a review of one book, use book-review. For a piece that only needs Corpus and Quote tools and local Pandoc, cited-article is enough.
+description: Write a standalone article or essay from the owner's own library through the Authoring Portal MCP servers (holdings, corpus, papers, readings, quote, terminology, zotero, iasp). Finds a topic the library can support, mixes passages checked against e-books, indexed paper PDFs, and saved articles with quotes already transcribed from paper books, files uncatalogued books and articles to Zotero staging, marks the piece up with IASP blocks, and renders it to HTML, Markdown, Ghost, PDF, and EPUB. Use this whenever the session has the portal's tools (names ending in find_work, search_corpus, search_papers, search_readings, add_quote, cite_quote, render_document) and the person asks for an article, essay, blog post, or demonstration piece drawn from their books, papers, quotes, or reading notes, even if they name no topic and never say "skill". For a review of one book, use book-review. For a piece that only needs Corpus and Quote tools and local Pandoc, cited-article is enough.
 ---
 
 # Portal article
 
 You are writing an essay that a stranger could read with pleasure, built from one person's
-library. Seven MCP servers hold that library. The reader of the essay should never need to know
+library. Eight MCP servers hold that library. The reader of the essay should never need to know
 they exist; the person who asked should be able to trace every quoted word back to its work.
 
 Those two aims pull against each other, and the skill is mostly about keeping both. An essay
@@ -25,6 +25,7 @@ search your tool list for the last word before giving up.
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? | `search_corpus`, `read_book`, `cite_passage`, `pin_citekey`, `list_shelves`, `list_books` |
 | papers | What do the indexed papers' PDFs say? | `search_papers`, `read_paper`, `get_paper_outline`, `cite_passage`, `render_page` |
+| readings | What do the owner's articles, web pages, and scanned chapters say? | `search_readings`, `read_reading`, `get_reading_outline`, `cite_passage`, `pin_citekey` |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term` |
 | zotero | Is the work catalogued? | `zotero_search_items`, `zotero_add_item`, `zotero_get_item_metadata` |
@@ -37,11 +38,13 @@ too.
 Three kinds of holding matter (see [library.md](library.md) for full key and page details),
 because they decide how far a quote can be trusted:
 
-- **Full text** (`holdings.text`): either a Calibre e-book (`holdings.text.book_id`) or a
-  Zotero paper whose PDF is indexed by `papers-mcp` (the `service === "papers-mcp"` entry in
-  `holdings.text`, or in `holdings.text.also` when both copies exist). `add_quote` checks your
-  words against the file and saves them as `verified`. These are the sources you can check
-  yourself.
+- **Full text** (`holdings.text`): a Calibre e-book (`holdings.text.book_id`), a Zotero paper
+  whose PDF is indexed by `papers-mcp` (the `service === "papers-mcp"` entry in
+  `holdings.text`, or in `holdings.text.also` when both copies exist), or readings in
+  `readings-mcp` (`holdings.text.readings`, a list: articles, web pages, documents, or
+  scanned excerpts of a shelf book that cover only their `excerpt_range`). `add_quote`
+  checks your words against the file and saves them as `verified`. These are the sources you
+  can check yourself.
 - **Paper book** with quotes the owner typed in earlier. These are `transcribed`: accurate
   as far as the owner's typing goes, with a real printed page. You cannot recheck them.
 - **Catalogue record only** (Zotero, no text, no quotes). Citable, not quotable.
@@ -76,10 +79,11 @@ term in an answer carries the `key` to reuse.
 
 ## 2. Gather
 
-Run `search_corpus` and `search_papers` with several phrasings, then `read_book` or
-`read_paper` a page or two either side of each good hit so you know where sentences begin and
-end and what the author was arguing (check `get_paper_outline` before quoting a paper's printed
-page number). Search results are snippets; never quote from a snippet.
+Run `search_corpus`, `search_papers`, and `search_readings` with several phrasings, then
+`read_book`, `read_paper`, or `read_reading` a page or two (or a few paragraphs) either side of
+each good hit so you know where sentences begin and end and what the author was arguing (check
+`get_paper_outline` or `get_reading_outline` before quoting a printed page number). Search
+results are snippets; never quote from a snippet.
 
 For paper books, `search_quotes` by `concept` returns the transcribed quotes with their
 grade and flags. Prefer grade A. A flag of `ocr_suspect` or `no_locator` is worth mentioning
@@ -105,9 +109,10 @@ proposals.)
 
 ## 4. Secure the quotes
 
-For each new passage, `add_quote` with `work` = the book id (`main:42`) for a Calibre e-book
-or the work's Zotero key (`zotero:<library>/<key>`) / citekey for an indexed paper, the exact
-text, `file_page` = the `file_page` `read_book` or `read_paper` showed, `tags` =
+For each new passage, `add_quote` with `work` = the book id (`main:42`) for a Calibre e-book,
+the work's Zotero key (`zotero:<library>/<key>`) / citekey for an indexed paper, or
+the entry's `reading` key for a reading, the exact text, `file_page` = the `file_page` `read_book`,
+`read_paper`, or `read_reading` showed, `tags` =
 `project:<slug>` plus concept labels, a `comment` saying what the passage does in the author's
 argument and in the piece, and `request_id` = `<slug>-<n>` so a retry doesn't save it twice. A
 result other than `verified` means the words were not checked; if nothing is saved, the error
@@ -117,7 +122,8 @@ Two numbers describe where a passage is, and they are never interchangeable. `fi
 the position in the book's file, the number `read_book` and `search_corpus` work in.
 `page_label` is the number printed on the page, the one a reader can look up, and the only
 one that goes in a citation. An e-book without printed pages has no `page_label` and is cited
-by chapter. A `page-mismatch` error means the two you gave disagree with where the words
+by chapter; a web page or other reading without pages, by section, or by paragraph
+(`para. 12`) when it has no sections. A `page-mismatch` error means the two you gave disagree with where the words
 were found; it shows both, so correct yours and try again.
 
 - **Save the complete thought; quote what the essay needs.** The text you save is the passage
@@ -130,7 +136,11 @@ were found; it shows both, so correct yours and try again.
 
 Then `cite_quote` for every quote, new and old, and keep its `quote`, `pandoc`, `citekey`,
 `locator_text`, `position`, and `warnings`. For each new book call `cite_passage` once with
-the same `file_page`; its `bibtex` is what you file.
+the same `file_page`; its `bibtex` is what you file. For each reading that is not in Zotero
+and is not a scanned excerpt, call readings-mcp's `cite_passage` once with `reading` = its key
+and the same `file_page`; its `csl` item is what you file, and its `citekey` is the one to
+cite. A scanned excerpt (`coverage: "excerpt"`) is cited as its book, by the book's citekey
+(`get_work` with the excerpt's `reading:<uuid>` returns the book), never as a reading.
 
 ## 5. File the books
 
@@ -160,6 +170,12 @@ a title carrying its marketing copy, a missing ISBN. The staging collection exis
 owner can review these, and a quiet fix in your bibliography would hide the problem from
 them. Describe each oddity in the handover instead. In the essay's prose and footnotes,
 write the author's name and the book's title the way the book itself gives them.
+
+**Readings.** A reading filed in Zotero needs nothing here. One that is not (holdings keys it
+`reading:<uuid>`) is filed so the renderer can find its entry: look first with
+`zotero_search_items` as for a book above, then file it as
+[library.md](library.md#filing-a-reading) describes. A scanned excerpt is never filed: cite
+it as its book.
 
 Don't delete Zotero items, move them out of staging, or replace a pinned key.
 
@@ -193,8 +209,8 @@ e-book (which has no pages). When the chapter has a title and no number, `cite_q
 a form like `{chap. Lettuce}`; write `[@key, "Lettuce"]` instead, which reads properly.
 
 **Footnotes**, one per quote, are where the reader learns what kind of evidence this is: the
-work, chapter or page, edition, and either "checked against the e-book" or "transcribed from
-the print edition". This is the honest way to show verification without talking about tools.
+work, chapter or page, edition, and either "checked against the e-book" (or the paper, or
+the saved article) or "transcribed from the print edition". This is the honest way to show verification without talking about tools.
 
 **IASP blocks** name what a passage is doing. Call `get_authoring_guide` with topics
 `overview`, `wrappers`, and `note-variants` once to see the vocabulary. Use a block only
@@ -231,7 +247,8 @@ followed by the closing `:::`.
 on it. The disclosure note says who did what.
 
 **Bibliography.** Don't write one. The renderer looks up every citekey in the draft: works
-filed in Zotero from the catalogue, and books not filed yet from their Calibre record. Leave
+filed in Zotero from the catalogue, and books not filed yet from their Calibre record. It
+cannot look up a reading that is not filed, which is why step 5 files them. Leave
 `bibliography` out of the front matter. Pass `bibtex_content` only for a source the library
 doesn't hold at all; an entry you pass wins over the library's.
 
@@ -274,8 +291,8 @@ of the reply are your last check:
 - `bibliography` says where each citekey's entry came from (`zotero`, `corpus`, or `author`)
   and lists any that are `missing` or `ambiguous`. A missing key renders as a raw `[@…]`:
   fix the key or file the book. A key from `corpus` is a book the catalogue doesn't have yet. For a
-  book you filed in step 5 that should not happen once `zotero_state` was `matched`, so
-  mention it in the handover.
+  book or reading you filed in step 5 that should not happen once `zotero_state` was
+  `matched`, so mention it in the handover.
 
 Read the Markdown render through once. Look for a doubled title and reference-list entries
 that will embarrass the owner.
