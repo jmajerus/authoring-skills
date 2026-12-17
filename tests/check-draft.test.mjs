@@ -78,3 +78,34 @@ test("a run-in quote of other words fails", () => {
   assert.equal(report.ok, false);
   assert.match(report.quotes[0].problem, /does not appear/);
 });
+
+// A piece that cites readings lists readings.json (CSL JSON items from readings-mcp) beside references.bib.
+const checkWith = (frontMatter, files, body) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-draft-"));
+  fs.writeFileSync(path.join(dir, "draft.md"), `---\ntitle: Test\n${frontMatter}\n---\n\n${body}\n`);
+  for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), content);
+  const run = spawnSync(process.execPath, [CHECK, path.join(dir, "draft.md")], { encoding: "utf8" });
+  return JSON.parse(run.stdout);
+};
+const BIB = "@book{smith2020book,\n  title = {A Book},\n  author = {Smith, Ann},\n  year = {2020}\n}\n";
+const CSL = JSON.stringify([{ id: "doe2025tyranny", type: "article-magazine", title: "The Tyranny of Metrics", author: [{ family: "Doe", given: "Jane" }], issued: { "date-parts": [[2025]] } }]);
+
+test("citekeys are found in a CSL JSON bibliography beside a BibTeX one", () => {
+  const report = checkWith("bibliography: [references.bib, readings.json]", { "references.bib": BIB, "readings.json": CSL },
+    "As Smith says [@smith2020book, p. 4], and Doe agrees [@doe2025tyranny, para. 12].");
+  assert.deepEqual(report.missing_from_bibliography, [], JSON.stringify(report, null, 2));
+  assert.deepEqual(report.bibliography.map((b) => b.file), ["references.bib", "readings.json"]);
+});
+
+test("a key in neither bibliography is missing", () => {
+  const report = checkWith("bibliography: [references.bib, readings.json]", { "references.bib": BIB, "readings.json": CSL },
+    "Nobody said it [@nobody2020].");
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.missing_from_bibliography, ["nobody2020"]);
+});
+
+test("a CSL JSON bibliography that does not parse fails the check", () => {
+  const report = checkWith("bibliography: readings.json", { "readings.json": "[{ not json" }, "Doe agrees [@doe2025tyranny].");
+  assert.equal(report.ok, false);
+  assert.equal(report.bibliography[0].unreadable, true);
+});

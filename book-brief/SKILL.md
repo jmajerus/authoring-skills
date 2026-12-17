@@ -1,6 +1,6 @@
 ---
 name: book-brief
-description: Produce a structured read-only dossier on one book in the owner's library through the Authoring Portal MCP servers (holdings, corpus, quote, terminology). Maps the book's thesis and chapters from its outline and planned reading passes, gathers the quotes already saved from it and the concepts they carry, and shows where the book sits beside other works on the owner's shelves. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_book_outline, read_book, search_quotes) and the person asks for a brief, summary, chapter map, notes, or refresher on a particular book they hold, without wanting a finished review essay or saved quotes. For a finished review essay, use book-review; for academic papers, paper-brief; to harvest quotes into the quote store, quote-harvest; to compare several books in an essay, review-essay.
+description: Produce a structured read-only dossier on one book in the owner's library through the Authoring Portal MCP servers (holdings, corpus, readings, quote, terminology). Maps the book's thesis and chapters from its outline and planned reading passes, gathers the quotes already saved from it and the concepts they carry, and shows where the book sits beside other works on the owner's shelves. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_book_outline, read_book, search_quotes) and the person asks for a brief, summary, chapter map, notes, or refresher on a particular book they hold, without wanting a finished review essay or saved quotes. For a finished review essay, use book-review; for academic papers, paper-brief; to harvest quotes into the quote store, quote-harvest; to compare several books in an essay, review-essay.
 ---
 
 # Book brief
@@ -24,6 +24,12 @@ linkage details. Note its holding form and any `cannot_cite` flag:
   chapter with its starting file page. Compare one or two printed page numbers against `read_book`'s
   `page_label`: if they disagree by a constant offset, note it so every reported page is a printed
   page, not a raw `file_page`.
+- **Paper book with a scanned excerpt** (an entry in `holdings.text.readings` with
+  `coverage: "excerpt"`, usually beside `holdings.quotes`). Only the part `excerpt_range`
+  names can be read: `get_reading_outline` and `read_reading` with the entry's `reading` key
+  (a book may have several excerpts). Read the excerpt as below, and build the rest of the
+  brief as for a quoted paper book. Say up front which part was read from the scan; a chapter
+  outside it is never *read* or *sampled*.
 - **Quoted paper book (`holdings.quotes`, no `holdings.text`).** You cannot read the book's full
   text. Build the brief honestly from its saved quotes (step 3) and catalogue metadata, and say up
   front that every claim rests on the owner's transcribed passages rather than a full reading.
@@ -32,7 +38,7 @@ linkage details. Note its holding form and any `cannot_cite` flag:
   exists, and give its `book` id if found. Do not reconstruct the book's chapters or argument from
   general knowledge.
 
-## 2. Plan and read in passes (e-books only)
+## 2. Plan and read in passes (e-books and excerpts)
 
 Do not try to read a whole book into the context window. Budget roughly 15–25 tool calls across the
 whole brief and decide before reading:
@@ -52,7 +58,8 @@ As you read, note:
 - four to eight representative passages (`file_page`, `page_label`, exact opening and closing words)
   that capture the book's thinking
 
-Words copied from `read_book` are **read and not saved**; label them that way.
+Words copied from `read_book` or `read_reading` are **read and not saved**; label them that
+way.
 
 ## 3. Check what the owner has already quoted
 
@@ -75,7 +82,8 @@ Run two quick library-wide checks:
 
 1. **Books on the same ideas.** `search_corpus` across the library (no `book_id`) for the book's
    two or three distinctive concepts or terms, `limit: 15`, keeping works other than this one that
-   treat the idea substantively.
+   treat the idea substantively. `search_readings` with the same terms finds articles and
+   essays on them.
 2. **Books that cite or argue with this one.** `search_corpus` across the library for the author's
    surname paired with a distinctive word from the title (or the full name for a common surname),
    `limit: 15`. For the best two or three hits in *other* books, `read_book` a page either side to
@@ -86,8 +94,9 @@ Run two quick library-wide checks:
 The brief is your reply. Save it as a file only when asked, or when the project keeps research
 notes, and then say where.
 
-1. **Snapshot**: author, title, publisher, year, pages (as the book gives them), holding form,
-   citekey or `cannot_cite` reason, and count of quotes already in the store.
+1. **Snapshot**: author, title, publisher, year, pages (as the book gives them), holding form
+   (with each excerpt's range), citekey or `cannot_cite` reason, and count of quotes already in
+   the store.
 2. **What the book argues**: three to five sentences stating its core thesis, its method or form,
    and what it pushes against — grounded strictly in what was read.
 3. **Chapter and part map**: a concise table or ordered list with printed page (or chapter for an

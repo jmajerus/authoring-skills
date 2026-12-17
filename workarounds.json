@@ -10,6 +10,16 @@
       "cost": ["context", "silent-miss"],
       "in": ["cited-article/SKILL.md", "portal-article/SKILL.md", "portal-prepare/SKILL.md", "staging-triage/SKILL.md"],
       "issue": "https://github.com/jmajerus/zotero-mcp/issues/7"
+    },
+    {
+      "id": "search-readings-one-reading",
+      "service": "readings-mcp",
+      "tools": ["search_readings"],
+      "problem": "search_readings has no filter for one reading (the reading filter PLAN.md promises) and returns at most three matches per reading with no offset, so it cannot find where a theme falls inside one long reading, and an unfiled reading cannot be singled out at all except by its title.",
+      "workaround": "To search inside one reading, the skills pass its Zotero item key as zotero_key (filed) or a run of its title (unfiled), keep only the result whose key is the reading's, treat its three matches as a sample, and read the sections get_reading_outline lists rather than counting matches.",
+      "wanted": "search_readings takes reading (any key read_reading accepts) to search one reading, and returns every match in it, paged with has_more and next_offset as search_corpus and search_papers do.",
+      "cost": ["degraded", "judgment", "context"],
+      "in": ["shared/library.md", "quote-harvest/SKILL.md"]
     }
   ]
 }

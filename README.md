@@ -1,7 +1,7 @@
 # authoring-skills
 
 The skills an agent follows to research, write, revise, and curate from the library through the Authoring MCP portal's servers
-(holdings, corpus, papers, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
+(holdings, corpus, papers, readings, quote, terminology, zotero, iasp). They lived in holdings-mcp and corpus-mcp until 2026-11-14.
 
 ## Researching the library
 
@@ -52,10 +52,10 @@ The agent drafts or adapts a finished piece from the library, with verified quot
 
 | Skill | For |
 |---|---|
-| [portal-article](portal-article/SKILL.md) | A standalone essay through all seven servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
+| [portal-article](portal-article/SKILL.md) | A standalone essay through all eight servers, rendered by iasp-mcp to HTML, Markdown, Ghost, PDF, and EPUB |
 | [book-review](book-review/SKILL.md) | A review of one book, read in planned passes and compared with others in the library, rendered by iasp-mcp like portal-article |
 | [review-essay](review-essay/SKILL.md) | A comparative review essay putting two to four books in dialogue around a shared question, rendered by iasp-mcp like portal-article |
-| [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus and quote servers, built with local Pandoc |
+| [cited-article](cited-article/SKILL.md) | An article or chapter that needs only the corpus, readings, and quote servers, built with local Pandoc |
 | [adapt-piece](adapt-piece/SKILL.md) | A finished, cited piece adapted into a shorter post, newsletter summary, talk outline, social thread, or handout without dropping qualifiers or altering carried-over quotes |
 
 ## Curating the library
@@ -139,7 +139,7 @@ group, in two, or a group naming a skill with no folder.
 
 See [INSTALLING.md](INSTALLING.md) for Claude Code, Codex, GitHub Copilot,
 Kilo Code, Cline, and ZCode, including the MCP and local tool prerequisites.
-The author's private Authoring MCP Portal exposes all seven servers through one
+The author's private Authoring MCP Portal exposes all eight servers through one
 connection; access requires explicit authorization. You can deploy your own
 portal subject to the applicable project licenses.
 

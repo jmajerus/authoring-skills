@@ -15,6 +15,7 @@ here can be done from memory.
 | holdings | What does the owner have, and in what form? | `find_work`, `get_work` |
 | corpus | What do the e-books say? Which free books could fill a gap? | `search_corpus`, `read_book`, `get_book_outline`, `render_page`, `list_shelves`, `list_books`, `find_open_books` |
 | papers | What do the indexed papers' PDFs say? | `search_papers`, `read_paper`, `get_paper_outline`, `cite_passage`, `render_page` |
+| readings | What do the owner's articles, web pages, documents, and scanned book chapters say? | `search_readings`, `get_reading_outline`, `read_reading`, `cite_passage`, `render_page` (PDFs only) |
 | quote | What has been quoted, and is it verified? | `search_quotes`, `get_quote`, `get_concept`, `list_concepts`, `add_quote`, `cite_quote` |
 | terminology | How do the concepts relate? | `search_terms`, `get_term`, `get_graph` |
 | iasp | Do a draft's marked quotes match the saved ones? | `validate_markdown` |
@@ -24,24 +25,41 @@ here can be done from memory.
 `find_work` returns one row per work with its `holdings`. What a work has decides how far its
 words can be trusted, so say which kind it is whenever you report a passage.
 
-- **Text** (`holdings.text`): either a Calibre e-book (`holdings.text.book_id`, read with
-  `corpus-mcp` tools) or a Zotero paper whose PDF is indexed by `papers-mcp`
-  (`holdings.text.service === "papers-mcp"` with `holdings.text.paper`, read with `papers-mcp`
-  tools; when a work has both, `holdings.text.also` holds the paper entry). You can search it,
-  read it, and check a quote against it. A quote saved from either via `add_quote` is
-  `verified`.
+- **Text** (`holdings.text`): the work's words in a file one of three servers indexes, each
+  read with that server's tools:
+  - a Calibre e-book (`holdings.text.book_id`): `corpus-mcp`;
+  - a Zotero paper whose PDF `papers-mcp` indexes (the entry with `service: "papers-mcp"` and
+    a `paper` key: `holdings.text` itself, or `holdings.text.also` when the work also has a
+    Calibre copy): `papers-mcp`;
+  - readings (`holdings.text.readings`, always a list, each entry with `service:
+    "readings-mcp"`, `reading`, `format`, and `coverage`): articles, web pages, essays,
+    reports, and documents, and scanned chapters of shelf books, kept by `readings-mcp`. The
+    list sits beside a book or paper entry when the work has one; when readings are its only
+    text, `holdings.text` holds just the list.
+
+  You can search a text, read it, and check a quote against it. A quote saved from any of them
+  via `add_quote` is `verified`. A reading listed under `holdings.file.readings` has no text:
+  it can be opened, not searched or quoted.
 - **Quotes only** (`holdings.quotes`, no text): a paper book the owner typed passages from.
   These quotes are `transcribed`: as accurate as the typing, with a real printed page. You
   cannot recheck them. Prefer grade A, and mention a flag such as `ocr_suspect` or `no_locator`.
 - **Neither**: a catalogue record. It can be cited, not quoted.
 
+**An excerpt is not the book.** A reading with `coverage: "excerpt"` is a scan of part of a
+paper book on the shelves, and holdings lists it under that book's work. `excerpt_range` says
+which part (`chap. 4, pp. 82–115`), and only that part can be searched, read, or checked; a
+book may have several. When a search finds nothing in an excerpt, say that the excerpt
+(naming its range) has nothing on the topic, never that the book has nothing. The book's other
+quotes, if it has `holdings.quotes`, are transcribed from the print copy.
+
 `cannot_cite` on a work says what stands in the way of citing it: `not_in_zotero`, `no_citekey`,
 or `ambiguous_edition`. Most Calibre e-books have text and still cannot be cited until they are
 filed; indexed papers are already in Zotero, though an occasional one may still lack a citekey.
+A reading need not be in Zotero to be read and quoted, and many are not.
 
-Words you copy out of `read_book` or `read_paper` are **read, not saved**. They are the work's
-words as the file has them, but nothing has checked your copy. Label them that way until
-`add_quote` saves them as `verified`.
+Words you copy out of `read_book`, `read_paper`, or `read_reading` are **read, not saved**.
+They are the work's words as the file has them, but nothing has checked your copy. Label them
+that way until `add_quote` saves them as `verified`.
 
 ## Keys
 
@@ -49,8 +67,14 @@ words as the file has them, but nothing has checked your copy. Label them that w
 - An indexed paper in `papers-mcp` is named by `holdings.text.paper` (its citekey, or its
   Zotero item key); pass that as `paper` to `papers-mcp` tools, and pass the work's Zotero key
   (`zotero:<library>/<key>`) or citekey as `work` to `add_quote`.
-- A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, or `quote:<id>`.
-  Every holdings tool takes any key the work has.
+- A reading is named by its entry's `reading` (`reading:<uuid>`). Pass it as `reading` to
+  `readings-mcp` tools and as `work` to `add_quote`. A filed reading's Zotero key or citekey
+  works too, but for an excerpt always pass the reading's own key: the parent book's key may
+  stand for several excerpts. `search_readings` names each result by its `key`.
+- A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, `reading:<uuid>`
+  (a reading not filed in Zotero, with `cannot_cite` holding `not_in_zotero`), or
+  `quote:<id>`. Every holdings tool takes any key the work has; `get_work` with an excerpt's
+  `reading:<uuid>` returns its book.
 - A work's saved quotes: if it has `holdings.quotes`, call `search_quotes` with `work` set to
   `holdings.quotes.work`. If it has no `holdings.quotes`, it has no saved quotes; say so, and
   skip the call.
@@ -59,8 +83,9 @@ words as the file has them, but nothing has checked your copy. Label them that w
 
 ## Two page numbers
 
-`file_page` is the position in the book's or paper's file, the number `search_corpus`,
-`read_book`, `search_papers`, and `read_paper` work in. `page_label` is the number printed on
+`file_page` is the position in the work's file, the number `search_corpus`, `read_book`,
+`search_papers`, `read_paper`, and `search_readings` work in (`read_reading` takes it as
+`start_page` and `end_page`). `page_label` is the number printed on
 the page, the only one a reader can look up. They are never interchangeable, and a `file_page`
 is never cited.
 
@@ -72,7 +97,13 @@ outlines' `page_labels.source`) says where a source's page labels come from: `pi
 printed pages). A quote from a source without printed pages is cited by its place in the outline:
 `chap. 7`, `sec. 7.2`, or `sec. Introduction`; with no outline either, by the work alone.
 
-When `add_quote` saves from a book or paper with text, pass `file_page` (where the check starts
+A reading in HTML, Markdown, EPUB, or DOCX never has printed pages (`label_source:
+"unpaginated"`, `page_label` always null): its `file_page` counts blocks of text, not pages.
+Cite it by its section; when its `section` is null, by paragraph (`para. 12`, from
+`para_num`). A PDF reading follows the PDF rules above. Whatever the source, when
+`page_label` is null there is no page to cite, and `file_page` never stands in for one.
+
+When `add_quote` saves from a work with text, pass `file_page` (where the check starts
 looking) and leave out `page_label` unless you checked the printed number yourself with `render_page`;
 the source's own printed page is used when it has one. A verified passage is always saved: when the
 pages given don't fit, its `warnings` say what was used instead. Flags tell you what to check before
@@ -85,7 +116,9 @@ For PDFs (both books and papers), `get_book_outline` and `get_paper_outline` rep
 `page_labels` (where the labels come from, any inferred numbering, and a suggested pin) and, on
 papers, `text_quality` (dropped ligatures or characters with no text). Use `render_page` to
 inspect a PNG of a PDF page whenever printed page numbers look off or a figure, table, or
-equation is garbled in extracted text.
+equation is garbled in extracted text (`render_page` works on a PDF reading too).
+`get_reading_outline` gives a reading's `label_source`, its `format`, and for an excerpt its
+`excerpt_range`.
 
 ## Searching
 
@@ -96,8 +129,19 @@ equation is garbled in extracted text.
   double quotes, `*` prefix matching, ligature-tolerant matching, and `advanced: true` for FTS5
   (`OR`, `NOT`, `NEAR()`). Narrow with `paper`, `author`, `venue`, `item_type`, `year_from`, or
   `year_to`.
-- A result from either search is a snippet. Never report what an author says from a snippet:
-  `read_book` or `read_paper` a page either side first, so you know where the sentences begin
+- `search_readings` searches the readings' text: words ANDed, phrases in double quotes. It
+  returns readings, not hits: `total` counts readings, and each has up to three `matches`
+  (`excerpt`, `file_page`, `section`, `para_num`). There is no `offset`; raise `limit` (up to
+  50) for more readings. Narrow with `author`, `venue`, `year`, `item_type`, `format`, or
+  `coverage` (`excerpt` for the scanned chapters of shelf books). With no `query`, it lists
+  the readings the filters match.
+- `search_readings` cannot search inside one reading. For a filed reading pass its Zotero
+  item key as `zotero_key`, for an unfiled one a distinctive run of its `title`, and keep only
+  the result whose `key` is the reading's. Even then it shows three matches at most, so three
+  matches say only that the reading treats the words, not how often: for anything longer than
+  a short article, read the sections `get_reading_outline` lists rather than counting matches.
+- A result from any search is a snippet. Never report what an author says from a snippet:
+  `read_book`, `read_paper`, or `read_reading` a page (or a few blocks) either side first, so you know where the sentences begin
   and end and whether the author is stating a view or arguing against it.
 - A phrase search fails if one word differs. To find a passage whose wording you are unsure of,
   search for two or three short runs (four to six words) from different parts of it.
@@ -137,6 +181,29 @@ Every tool in the table above only reads, except `add_quote`, which adds to the 
 store. Getting a free book (`request_open_book`) is the owner's decision, and no research skill makes it. A research skill is read-only unless its own instructions name a write. Before any
 write, ask once, in a question that is complete in itself (the person may see only the
 question): what would be saved, where, and that nothing has been saved yet.
+
+## Filing a reading
+
+Only the skills that file books (the article skills) file readings, and only after their one
+question. A reading's citekey (`citekey`, with `citekey_source`) works before it is filed, and
+filing keeps the same key, so a piece never waits for it. A reading whose `cannot_cite` holds
+`no_citekey` has none yet: only `file_reading` mints one, so without it, say so and do not
+cite the reading.
+
+- **A scanned excerpt** (`coverage: "excerpt"`) is part of a book, never a work of its own:
+  do not file it. Cite it as its book, by the book's citekey and the printed page. If holdings
+  shows it as a `reading:<uuid>` work, it is not yet linked to its book; say so in the
+  handover, because linking it is the owner's step.
+- **With `file_reading` in the session** (the `authoring-ext` portal): call it with
+  `readings: [<reading key>]` and run the calls it returns, in order, putting the key
+  `zotero_add_item` returned wherever a call says `<the key zotero_add_item returned>`.
+- **Without it**: `zotero_add_item` with `source` = the `csl` item from readings-mcp's
+  `cite_passage` as JSON, without its `id`; `source_type: "csl_json"`; `collections:
+  ["Readings MCP/Staging"]`; `create_missing_collections: true`; and `attach_mode: "none"` (the
+  file stays in readings-mcp). Then `zotero_update_item` on the new item: add a line
+  `Reading-ID: reading:<uuid>` to `extra`, keeping what `extra` already holds, and set
+  `fields: {citation_key: <the reading's citekey>}`. readings-mcp and holdings link the item at
+  their next Zotero sync.
 
 ## How much to save
 
@@ -189,10 +256,12 @@ set to publish comments.
 Give each passage the same four things, so the person can find it and knows what it is worth:
 
 - the work, by author and title as the book gives them
-- the place: printed page (`p. 145`), or chapter or section for a source with no printed pages
-  (`chap. 7`, `sec. Introduction`; `cite_quote`'s `locator_text`), never a `file_page` alone
+- the place: printed page (`p. 145`), or chapter, section, or paragraph for a source with no
+  printed pages (`chap. 7`, `sec. Introduction`, `para. 12`; `cite_quote`'s `locator_text`),
+  never a `file_page` alone
 - its standing: verified, transcribed, or read and not saved
-- the id to pick it up with: the quote id, or the book id / paper key and `file_page`
+- the id to pick it up with: the quote id, or the book id / paper key / reading key and
+  `file_page`
 
 Words inside quotation marks are copied character for character from the tool's result. To
 shorten, mark every cut with "…". If you want to put it your own way, drop the quotation
