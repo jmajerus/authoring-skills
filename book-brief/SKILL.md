@@ -1,6 +1,6 @@
 ---
 name: book-brief
-description: Produce a structured read-only dossier on one book in the owner's library through the Authoring Portal MCP servers (holdings, corpus, readings, quote, terminology). Maps the book's thesis and chapters from its outline and planned reading passes, gathers the quotes already saved from it and the concepts they carry, and shows where the book sits beside other works on the owner's shelves. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_book_outline, read_book, search_quotes) and the person asks for a brief, summary, chapter map, notes, or refresher on a particular book they hold, without wanting a finished review essay or saved quotes. For a finished review essay, use book-review; for academic papers, paper-brief; to harvest quotes into the quote store, quote-harvest; to compare several books in an essay, review-essay.
+description: Produce a structured read-only dossier on one book (or one article, essay, or other reading) in the owner's library through the Authoring Portal MCP servers (holdings, corpus, readings, quote, terminology). Maps the book's thesis and chapters from its outline and planned reading passes, gathers the quotes already saved from it and the concepts they carry, and shows where the book sits beside other works on the owner's shelves. Read-only. Use this whenever the session has the portal's tools (names ending in find_work, get_book_outline, read_book, get_reading_outline, read_reading, search_quotes) and the person asks for a brief, summary, chapter map, notes, or refresher on a particular book they hold, without wanting a finished review essay or saved quotes. For a finished review essay, use book-review; for academic papers, paper-brief; to harvest quotes into the quote store, quote-harvest; to compare several books in an essay, review-essay.
 ---
 
 # Book brief
@@ -30,6 +30,12 @@ linkage details. Note its holding form and any `cannot_cite` flag:
   (a book may have several excerpts). Read the excerpt as below, and build the rest of the
   brief as for a quoted paper book. Say up front which part was read from the scan; a chapter
   outside it is never *read* or *sampled*.
+- **Article, essay, or other reading** (an entry in `holdings.text.readings` with
+  `coverage: "full"`, and no `book_id`). It is not a book: use only the reading tools,
+  `get_reading_outline`, `read_reading`, and `search_readings` with `reading`, never
+  `get_book_outline` or `read_book`. Read a short one in full. Its map in step 5 is by
+  section, and its passages are placed by printed page only for a PDF with trusted labels,
+  otherwise by section, or by paragraph (`para. 12`) when it has no sections.
 - **Quoted paper book (`holdings.quotes`, no `holdings.text`).** You cannot read the book's full
   text. Build the brief honestly from its saved quotes (step 3) and catalogue metadata, and say up
   front that every claim rests on the owner's transcribed passages rather than a full reading.
@@ -38,7 +44,7 @@ linkage details. Note its holding form and any `cannot_cite` flag:
   exists, and give its `book` id if found. Do not reconstruct the book's chapters or argument from
   general knowledge.
 
-## 2. Plan and read in passes (e-books and excerpts)
+## 2. Plan and read in passes (e-books and readings)
 
 Do not try to read a whole book into the context window. Budget roughly 15–25 tool calls across the
 whole brief and decide before reading:

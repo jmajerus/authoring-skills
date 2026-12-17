@@ -136,9 +136,11 @@ were found; it shows both, so correct yours and try again.
 
 Then `cite_quote` for every quote, new and old, and keep its `quote`, `pandoc`, `citekey`,
 `locator_text`, `position`, and `warnings`. For each new book call `cite_passage` once with
-the same `file_page`; its `bibtex` is what you file. For each reading that is not in Zotero,
-call readings-mcp's `cite_passage` once with `reading` = its key and the same `file_page`;
-its `csl` item is what you file, and its `citekey` is the one to cite.
+the same `file_page`; its `bibtex` is what you file. For each reading that is not in Zotero
+and is not a scanned excerpt, call readings-mcp's `cite_passage` once with `reading` = its key
+and the same `file_page`; its `csl` item is what you file, and its `citekey` is the one to
+cite. A scanned excerpt (`coverage: "excerpt"`) is cited as its book, by the book's citekey
+(`get_work` with the excerpt's `reading:<uuid>` returns the book), never as a reading.
 
 ## 5. File the books
 

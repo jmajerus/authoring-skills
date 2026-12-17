@@ -93,10 +93,14 @@ For each chosen passage:
 3. Once per book, corpus-mcp's `cite_passage` with `book.book_id` and the
    same `file_page`, for the filing data: `bibtex`, `isbn`, `proposed_citekey`, and
    its `warnings`. If citing a Zotero edition, also obtain that edition's
-   BibTeX record for the bibliography. Once per reading, readings-mcp's
-   `cite_passage` with `reading` = its key and the same `file_page`, for
-   its `csl` item (the bibliography entry, with the citekey as `id`),
-   `citekey`, `citekey_source`, and `warnings`.
+   BibTeX record for the bibliography. Once per reading that is not an
+   excerpt, readings-mcp's `cite_passage` with `reading` = its key and the
+   same `file_page`, for its `csl` item (the bibliography entry, with the
+   citekey as `id`), `citekey`, `citekey_source`, and `warnings`. A scanned
+   excerpt (`coverage: "excerpt"`) is never cited as a reading: once per
+   book, take the book's BibTeX record from Zotero instead
+   (`zotero_get_item_metadata` with the item key from the book's
+   `zotero:<library>/<key>` and `format: "bibtex"`).
 4. Settle the citekey (below).
 
 #### Citekeys and Zotero filing
@@ -142,8 +146,12 @@ For each chosen passage:
   - `off`: use `proposed_citekey` and list it under `corpus-unpinned` in the
     draft's front matter.
 
-- **A reading** (not a book): use readings-mcp `cite_passage`'s `citekey`.
-  A scanned excerpt of a book is cited as the book, by the book's key. If
+- **A scanned excerpt** (`coverage: "excerpt"`): cite it as its book, by
+  the book's citekey (`get_work` with the excerpt's `reading:<uuid>` returns
+  the book). Never file it. If it is not yet linked to its book, link it as
+  [library.md](library.md#filing-a-reading) describes; if the book is not in
+  Zotero, it has no citekey, so say so and leave the passage out.
+- **Any other reading**: use readings-mcp `cite_passage`'s `citekey`. If
   the reading is not in Zotero (holdings keys it `reading:<uuid>`), by `file`:
   - `auto`: look first, as for a book (step 1 above), then file it as
     [library.md](library.md#filing-a-reading) describes. If writing fails,
@@ -183,10 +191,11 @@ Start from [template.md](template.md). Rules:
   book's `cite_passage` `bibtex` (call it again after pinning so the entry
   carries the pinned key), or from the selected Zotero edition's BibTeX when
   citing that edition, one entry per book. With a path, follow the `bib` switch
-  rules above for adding or reporting missing entries. Readings go in
-  `readings.json` beside the draft whatever `bib` says: a JSON list of each
-  reading's `csl` item, one per reading, which Pandoc reads as it reads a
-  `.bib` file.
+  rules above for adding or reporting missing entries. An excerpt's book goes
+  in `references.bib` like any other book, from its Zotero BibTeX. Other
+  readings go in `readings.json` beside the draft whatever `bib` says: a JSON
+  list of each reading's `csl` item, one per reading, which Pandoc reads as it
+  reads a `.bib` file.
 - **Outline** (`draft=outline`): the same front matter, headings, markers,
   quotes, and citations, with bullet notes in place of prose.
 
