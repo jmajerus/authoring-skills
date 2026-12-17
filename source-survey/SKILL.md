@@ -63,8 +63,9 @@ For the five to eight books, papers, or readings with the most promising hits, `
 another sense. From what you read, choose the passages worth reporting: a complete thought
 that says something a writer could build on.
 
-For every work that will appear in the brief, `find_work` with `key` set to its book id,
-citekey, or reading key, for its holdings and `cannot_cite`.
+For every work that will appear in the brief, `find_work` with `key` set to its book id or
+citekey (for a reading, its `reading` key, since an unfiled reading's citekey is only proposed
+and holdings does not know it), for its holdings and `cannot_cite`.
 
 Keep the survey in proportion. About thirty tool calls is enough for a first brief. When that
 is not enough for everything, read fewer books before you skip a search: the quote searches

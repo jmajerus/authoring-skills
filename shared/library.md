@@ -74,7 +74,10 @@ that way until `add_quote` saves them as `verified`.
 - A work in holdings has a `key`: `zotero:<library>/<item>`, `calibre:<uuid>`, `reading:<uuid>`
   (a reading not filed in Zotero, with `cannot_cite` holding `not_in_zotero`), or
   `quote:<id>`. Every holdings tool takes any key the work has; `get_work` with an excerpt's
-  `reading:<uuid>` returns its book.
+  `reading:<uuid>` returns its book. A citekey that is only proposed (`citekey_source:
+  "proposed"`, on a reading or a Calibre book not yet filed) is not one of them: holdings finds
+  nothing by it until it is pinned. Look such a reading up by its `reading:<uuid>` or its
+  title words.
 - A work's saved quotes: if it has `holdings.quotes`, call `search_quotes` with `work` set to
   `holdings.quotes.work`. If it has no `holdings.quotes`, it has no saved quotes; say so, and
   skip the call.
