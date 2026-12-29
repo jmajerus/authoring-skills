@@ -167,8 +167,9 @@ Never move items out of staging, delete Zotero items, or replace a pinned key
 
 Start from [template.md](template.md). Rules:
 
-- **First person.** Don't write the piece in the first person. Quotations, the
-  person's own sentences, and "we" meaning people in general are fine. State an
+- **First person.** Don't write the piece in the first person: no "I", "me" or
+  "my". Leave quotations and the person's own sentences as they are, and add
+  nothing in the person's voice. "We" may mean people in general. State an
   inference directly, with its evidence: "None of these authors makes this
   comparison."
 - **Quotes.** Put `<!-- quote <id> -->` (the quote-mcp id) on the line

@@ -35,7 +35,8 @@ for (const skill of skills) {
 
 // The rule is repeated in each skill that drafts for a person, not linked to, because a smaller model may not follow a link.
 const FIRST_PERSON =
-  `**First person.** Don't write the piece in the first person. Quotations, the person's own sentences, and "we" meaning people in general are fine. ` +
+  `**First person.** Don't write the piece in the first person: no "I", "me" or "my". Leave quotations and the person's own sentences as they are, ` +
+  `and add nothing in the person's voice. "We" may mean people in general. ` +
   `State an inference directly, with its evidence: "None of these authors makes this comparison."`;
 const drafting = JSON.parse(fs.readFileSync(path.join(ROOT, "skill-groups.json"), "utf8")).groups.find(
   (g) => g.name === "Agent-drafted pieces",

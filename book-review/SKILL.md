@@ -147,9 +147,10 @@ bibliography, and where files go. A review differs in shape:
    library, which quotes were checked against the e-book and which were transcribed, and the
    facts taken from general knowledge (step 9).
 
-**First person.** Don't write the piece in the first person. Quotations, the person's own
-sentences, and "we" meaning people in general are fine. State an inference directly, with its
-evidence: "None of these authors makes this comparison."
+**First person.** Don't write the piece in the first person: no "I", "me" or "my". Leave
+quotations and the person's own sentences as they are, and add nothing in the person's voice.
+"We" may mean people in general. State an inference directly, with its evidence: "None of these
+authors makes this comparison."
 
 **Footnotes:** one per source, not one per quote. Each says the edition, how it was read (the
 e-book, the print edition), and for the reviewed book, what the scope note says in brief.

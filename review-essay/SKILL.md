@@ -123,9 +123,10 @@ citations, IASP blocks, byline, bibliography, and file paths. A review essay dif
    which quotations were verified against e-books vs. transcribed from paper copies, and any
    unconfirmed facts taken from general knowledge.
 
-**First person.** Don't write the piece in the first person. Quotations, the person's own
-sentences, and "we" meaning people in general are fine. State an inference directly, with its
-evidence: "None of these authors makes this comparison."
+**First person.** Don't write the piece in the first person: no "I", "me" or "my". Leave
+quotations and the person's own sentences as they are, and add nothing in the person's voice.
+"We" may mean people in general. State an inference directly, with its evidence: "None of these
+authors makes this comparison."
 
 **Footnotes and quote markers:** one footnote per source (edition, format read, brief scope), and
 `<!-- quote <id> -->` on its own line above each quoted block or paragraph (following
