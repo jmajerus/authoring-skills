@@ -147,9 +147,10 @@ bibliography, and where files go. A review differs in shape:
    library, which quotes were checked against the e-book and which were transcribed, and the
    facts taken from general knowledge (step 9).
 
-**First person.** Don't write "I", "me", "my" or "myself" outside quotations. To show that an
-inference isn't in a source, say so directly: "None of these authors makes this comparison." If
-the person's own first-person sentence is already there, leave it as it is.
+**First person.** Don't write "I", "me", "my" or "myself" outside quotations, and don't use
+"we" or "our" for your own inference. To show that an inference isn't in a source, say so
+directly: "None of these authors makes this comparison." If the person's own first-person
+sentence is already there, leave it as it is.
 
 **Footnotes:** one per source, not one per quote. Each says the edition, how it was read (the
 e-book, the print edition), and for the reviewed book, what the scope note says in brief.
