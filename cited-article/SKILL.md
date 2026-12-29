@@ -167,11 +167,11 @@ Never move items out of staging, delete Zotero items, or replace a pinned key
 
 Start from [template.md](template.md). Rules:
 
-- **First person.** Don't write "I", "me", "my" or "myself" outside quotations,
-  and don't use "we" or "our" for your own inference. To show that an inference
-  isn't in a source, say so directly: "None of these authors makes this
-  comparison." If the person's own first-person sentence is already there, leave
-  it as it is.
+- **First person.** Don't write the piece in the first person: no "I", "me" or
+  "my". Leave quotations and the person's own sentences as they are, and add
+  nothing in the person's voice. "We" may mean people in general. State an
+  inference directly, with its evidence: "None of these authors makes this
+  comparison."
 - **Quotes.** Put `<!-- quote <id> -->` (the quote-mcp id) on the line
   before each block quote. Use `cite_quote`'s `quote` text unchanged, whole
   or as a run of it (or runs joined by "…"), wrapped across `>` lines;

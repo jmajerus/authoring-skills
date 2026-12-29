@@ -35,9 +35,9 @@ for (const skill of skills) {
 
 // The rule is repeated in each skill that drafts for a person, not linked to, because a smaller model may not follow a link.
 const FIRST_PERSON =
-  `**First person.** Don't write "I", "me", "my" or "myself" outside quotations, and don't use "we" or "our" for your own inference. ` +
-  `To show that an inference isn't in a source, say so directly: "None of these authors makes this comparison." If the person's own first-person sentence is already there, ` +
-  `leave it as it is.`;
+  `**First person.** Don't write the piece in the first person: no "I", "me" or "my". Leave quotations and the person's own sentences as they are, ` +
+  `and add nothing in the person's voice. "We" may mean people in general. ` +
+  `State an inference directly, with its evidence: "None of these authors makes this comparison."`;
 const drafting = JSON.parse(fs.readFileSync(path.join(ROOT, "skill-groups.json"), "utf8")).groups.find(
   (g) => g.name === "Agent-drafted pieces",
 );
