@@ -91,6 +91,12 @@ non-IASP outputs:
     unverified paper-book quote.
   - Include a brief one-line note when helpful stating which full piece this is adapted from.
 
+**First person.** Don't write "I", "me", "my" or "myself" outside quotations, and don't use
+"we" or "our" for your own inference. To show that an inference isn't in a source, say so
+directly: "None of these authors makes this comparison." If the person's own first-person
+sentence is already there, leave it as it is. Carry such a sentence over word for word, or
+leave it out.
+
 Write the adaptation to a **new sibling file** (for example `<slug>-short.md`,
 `<slug>-newsletter.md`, `<slug>-talk.md`, `<slug>-thread.md`, or `<slug>-handout.md`) unless the
 person asked for it directly in chat. Never overwrite the source file.

@@ -192,6 +192,11 @@ only as far as your sources support. "In *The Anxious Organization*, Miller desc
 safe; "Miller, a consultant who studied…" is something you would have to know. When you do
 add a fact from general knowledge, list it in the handover so the owner can check it.
 
+**First person.** Don't write "I", "me", "my" or "myself" outside quotations, and don't use
+"we" or "our" for your own inference. To show that an inference isn't in a source, say so
+directly: "None of these authors makes this comparison." If the person's own first-person
+sentence is already there, leave it as it is.
+
 **Quotes**
 
 - Put `<!-- quote <id> -->` on the line before every block quote, and before any paragraph
