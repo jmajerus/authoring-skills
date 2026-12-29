@@ -32,3 +32,19 @@ for (const skill of skills) {
     for (const link of links) assert.ok(fs.existsSync(path.join(dir, link)), `${link} does not resolve`);
   });
 }
+
+// The rule is repeated in each skill that drafts for a person, not linked to, because a smaller model may not follow a link.
+const FIRST_PERSON =
+  `**First person.** Don't write "I", "me", "my" or "myself" outside quotations. To show that an inference isn't in a source, ` +
+  `say so directly: "None of these authors makes this comparison." If the person's own first-person sentence is already there, ` +
+  `leave it as it is.`;
+const drafting = JSON.parse(fs.readFileSync(path.join(ROOT, "skill-groups.json"), "utf8")).groups.find(
+  (g) => g.name === "Agent-drafted pieces",
+);
+
+for (const skill of drafting.skills) {
+  test(`${skill} says not to write in the first person for the person`, () => {
+    const text = fs.readFileSync(path.join(ROOT, skill, "SKILL.md"), "utf8").replace(/\s+/g, " ");
+    assert.ok(text.includes(FIRST_PERSON), "the first-person rule is missing or worded differently");
+  });
+}
